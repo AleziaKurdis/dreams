@@ -1,0 +1,14 @@
+# Runtime data: never commit real user or placename records.
+dreamsServer/data/users.json
+dreamsServer/data/placenames.json
+dreamsServer/data/*.lock
+
+# Local configuration and secrets.
+dreamsServer/config/local.php
+dreamsServer/config/*.local.php
+
+# Editor / operating system files.
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

@@ -1,2 +1,29 @@
-# dreams
-Serverless world discovery and navigation system for Overte.
+# Dreams
+
+**Dreams** is a serverless-world discovery and navigation system for [Overte](https://overte.org/).
+
+A Dream is a named destination in a serverless world. Dreams will provide a web manager for placenames, URL-based navigation to a destination, and a public API for a future in-world discovery application.
+
+## Project layout
+
+- `dreamsServer/` — PHP server, documentation, and documentation assets.
+- `dreamsApplication/` — reserved for the future Overte client application.
+
+The server is designed for ordinary cPanel hosting with PHP 8.2+, native HTML/CSS/JavaScript, and JSON-file storage. It does not require a database, Composer, Node.js, npm, or a build process.
+
+## Current status
+
+The repository is at the foundation stage. The current design contracts and deployment approach are documented under [`dreamsServer/docs/`](dreamsServer/docs/).
+
+No production server functionality is included yet.
+
+## Documentation
+
+- [Architecture and project structure](dreamsServer/docs/architecture.md)
+- [Data and storage contract](dreamsServer/docs/storage.md)
+- [Navigation and JSON-provider contract](dreamsServer/docs/navigation.md)
+- [cPanel deployment notes](dreamsServer/docs/deployment-cpanel.md)
+
+## License
+
+See [LICENSE](LICENSE).
