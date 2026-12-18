@@ -66,6 +66,27 @@ It must not expose:
 
 The public `address` is generated from the Dreams base URL and URL-encoded placename name. It is not stored in the placename record.
 
+## JSON storage implementation
+
+The initial implementation is `app/Storage/JsonFileStore.php`.
+
+- The store is constructed with an existing private data directory.
+- Filenames are restricted to simple `name.json` forms; directory traversal is rejected.
+- A missing file returns the caller's default (or an empty array through `readArray()`).
+- Invalid JSON, unreadable files, and invalid stored value types raise exceptions. They are never silently replaced with empty data.
+- Reads use a shared per-file lock. Writes and read-modify-write operations use an exclusive per-file lock.
+- Writes are encoded with JSON error handling, written to a uniquely named temporary file in the same directory, and atomically renamed into place.
+- Data and lock files are given restrictive permissions where the hosting filesystem permits.
+- `modifyArray()` keeps the read-modify-write sequence inside one exclusive lock, avoiding lost updates between concurrent requests.
+
+Run the dependency-free CLI checks from the repository root:
+
+```sh
+php dreamsServer/tests/storage.php
+```
+
+The application must still ensure that the data directory is outside the public web root. File locking and atomic replacement do not replace that deployment requirement.
+
 ## File safety requirements
 
 The implementation must:
