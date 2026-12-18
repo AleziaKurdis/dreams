@@ -18,7 +18,7 @@ The server is designed for ordinary cPanel hosting with PHP 8.2+, native HTML/CS
 
 ## Current status
 
-The repository foundation and initial JSON storage component are in place. The storage component is dependency-free and covered by a small PHP CLI test suite. The web manager, navigation provider, authentication, and public API are not implemented yet.
+The repository foundation, JSON storage component, and initial user/placename repositories are in place. The repositories use the JSON storage layer; authentication, web management, navigation, and the public API are not implemented yet.
 
 ## Documentation
 

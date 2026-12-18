@@ -1,0 +1,129 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Dreams\Repository;
+
+use Dreams\Storage\JsonFileStore;
+use InvalidArgumentException;
+use RuntimeException;
+
+/**
+ * User account records backed by users.json.
+ *
+ * Password hashes are stored internally and are never included in returned
+ * public profile data.
+ */
+final class UserRepository
+{
+    private const FILE = 'users.json';
+
+    public function __construct(private JsonFileStore $store)
+    {
+    }
+
+    public function create(array $input): array
+    {
+        $username = $this->normalizeUsername((string)($input['username'] ?? ''));
+        $email = strtolower(trim((string)($input['email'] ?? '')));
+        $password = (string)($input['password'] ?? '');
+        $displayName = trim((string)($input['displayName'] ?? ''));
+
+        if ($displayName === '' || mb_strlen($displayName) > 80) {
+            throw new InvalidArgumentException('Display name is required and must be 80 characters or fewer.');
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254) {
+            throw new InvalidArgumentException('A valid email address is required.');
+        }
+        if (strlen($password) < 12) {
+            throw new InvalidArgumentException('Password must contain at least 12 characters.');
+        }
+
+        $profileImageURL = trim((string)($input['profileImageURL'] ?? ''));
+        if ($profileImageURL !== '' && !$this->isPublicHttpsUrl($profileImageURL)) {
+            throw new InvalidArgumentException('Profile image URL must be a valid HTTPS URL.');
+        }
+
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        if ($hash === false) {
+            throw new RuntimeException('Unable to hash the account password.');
+        }
+
+        $users = $this->store->modifyArray(self::FILE, function (array $users) use ($username, $email, $displayName, $profileImageURL, $hash): array {
+            foreach ($users as $user) {
+                if (strtolower((string)($user['username'] ?? '')) === $username) {
+                    throw new InvalidArgumentException('That username is already in use.');
+                }
+                if (strtolower((string)($user['email'] ?? '')) === $email) {
+                    throw new InvalidArgumentException('That email address is already in use.');
+                }
+            }
+
+            $nextId = 1;
+            foreach ($users as $user) {
+                $nextId = max($nextId, ((int)($user['id'] ?? 0)) + 1);
+            }
+
+            $users[] = [
+                'id' => $nextId,
+                'displayName' => $displayName,
+                'profileImageURL' => $profileImageURL,
+                'username' => $username,
+                'password' => $hash,
+                'email' => $email,
+            ];
+            return $users;
+        });
+
+        return $this->publicProfile($users[array_key_last($users)]);
+    }
+
+    public function findById(int $id): ?array
+    {
+        foreach ($this->store->readArray(self::FILE) as $user) {
+            if ((int)($user['id'] ?? 0) === $id) {
+                return $user;
+            }
+        }
+        return null;
+    }
+
+    public function findByUsername(string $username): ?array
+    {
+        $username = $this->normalizeUsername($username);
+        foreach ($this->store->readArray(self::FILE) as $user) {
+            if (strtolower((string)($user['username'] ?? '')) === $username) {
+                return $user;
+            }
+        }
+        return null;
+    }
+
+    public function publicProfile(array $user): array
+    {
+        return [
+            'id' => (int)$user['id'],
+            'displayName' => (string)$user['displayName'],
+            'profileImageURL' => (string)($user['profileImageURL'] ?? ''),
+        ];
+    }
+
+    private function normalizeUsername(string $username): string
+    {
+        $username = strtolower(trim($username));
+        if (!preg_match('/\A[a-z0-9][a-z0-9_.-]{2,31}\z/', $username)) {
+            throw new InvalidArgumentException('Username must be 3–32 characters using letters, numbers, dots, underscores, or hyphens.');
+        }
+        return $username;
+    }
+
+    private function isPublicHttpsUrl(string $url): bool
+    {
+        $parts = parse_url($url);
+        return is_array($parts)
+            && strtolower((string)($parts['scheme'] ?? '')) === 'https'
+            && !empty($parts['host'])
+            && empty($parts['user'])
+            && empty($parts['pass']);
+    }
+}
