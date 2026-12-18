@@ -18,9 +18,7 @@ The server is designed for ordinary cPanel hosting with PHP 8.2+, native HTML/CS
 
 ## Current status
 
-The repository is at the foundation stage. The current design contracts and deployment approach are documented under [`dreamsServer/docs/`](dreamsServer/docs/).
-
-No production server functionality is included yet.
+The repository foundation and initial JSON storage component are in place. The storage component is dependency-free and covered by a small PHP CLI test suite. The web manager, navigation provider, authentication, and public API are not implemented yet.
 
 ## Documentation
 
