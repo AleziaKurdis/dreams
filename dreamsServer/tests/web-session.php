@@ -26,14 +26,16 @@ session_save_path($sessions);
 
 try {
     $store = new JsonFileStore($data);
-    $users = new UserRepository($store);
-    $users->create([
-        'username' => 'sessiontester',
+    $store->writeArray('users.json', [[
+        'id' => 1,
         'displayName' => 'Session Tester',
+        'profileImageURL' => '',
+        'username' => 'sessiontester',
+        'password' => password_hash('a-long-test-password', PASSWORD_DEFAULT),
         'email' => 'session@example.test',
-        'password' => 'a-long-test-password',
-    ]);
+    ]]);
 
+    $users = new UserRepository($store);
     $session = new WebSession($users, $store);
     assertSession($session->login('sessiontester', 'a-long-test-password', '127.0.0.1'), 'Valid credentials should log in.');
     assertSession(($session->currentUser()['displayName'] ?? '') === 'Session Tester', 'Current user should be available.');
