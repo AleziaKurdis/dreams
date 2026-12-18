@@ -1,0 +1,2 @@
+# Defense in depth if this directory is accidentally placed under the web root.
+Require all denied
