@@ -1,3 +1,8 @@
+<p align="center">
+<img src="dreamsServer/docs/images/logo_Dreams_White.png#gh-dark-mode-only" alt="Dreams - Serverless worlds addressing" width="300">
+<img src="dreamsServer/docs/images/logo_Dreams_Black.png#gh-light-mode-only" alt="Dreams - Serverless worlds addressing" width="300">
+</p>
+
 # Dreams
 
 **Dreams** is a serverless-world discovery and navigation system for [Overte](https://overte.org/).
