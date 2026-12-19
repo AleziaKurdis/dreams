@@ -281,7 +281,7 @@ if ($user !== null) {
         $content .= '</div>';
     }
     $content .= '</div></details>';
-else {
+} else {
     $content = '<section class="hero"><p class="eyebrow">EXPLORE BEYOND THE ORDINARY</p><h1>Every world has a story.<br>Find yours.</h1>';
     $content .= '<p class="intro">Dreams is a directory for discovering and sharing serverless worlds in Overte.</p>';
     $content .= '<div class="actions"><a class="button" href="/register">Create account</a><a class="text-link" href="/login">Log in</a></div></section>';
