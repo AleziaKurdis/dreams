@@ -1,0 +1,13 @@
+Options -Indexes
+RewriteEngine On
+
+# Defense in depth if this directory is ever configured as the document root.
+RewriteRule ^(app|bin|certificates|config|data|docs|tests)(/|$) - [F,L]
+
+# Serve existing public assets and directories directly.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Send all other requests to the public front controller.
+RewriteRule ^ index.php [QSA,L]
