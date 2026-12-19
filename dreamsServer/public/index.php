@@ -47,10 +47,10 @@ function requestPath(): string
 
 function placenameForm(array $record, string $action, string $csrfToken, string $buttonLabel): string
 {
-    $content = '<section class="card manager-card"><p class="eyebrow">DREAM MANAGER</p><h1>' . h($buttonLabel === 'Create placename' ? 'Add a Dream' : 'Edit your Dream') . '</h1>';
-    $content .= '<p class="intro">Describe your world and choose where visitors will arrive.</p>';
+    $content = '<section class="card manager-card"><p class="eyebrow">PLACES</p><h1>' . h($buttonLabel === 'Create place' ? 'Add a serverless place' : 'Edit place') . '</h1>';
+    $content .= '<p class="intro">Describe your place and choose where visitors will arrive.</p>';
     $content .= '<form method="post" action="' . h($action) . '">' . csrfField($csrfToken);
-    $content .= '<label>Placename<input name="name" maxlength="80" required value="' . h((string)($record['name'] ?? '')) . '"></label>';
+    $content .= '<label>Place name<input name="name" maxlength="80" required value="' . h((string)($record['name'] ?? '')) . '"></label>';
     $content .= '<label>Description<textarea name="description" maxlength="2000" rows="4">' . h((string)($record['description'] ?? '')) . '</textarea></label>';
     $content .= '<label>Thumbnail image URL (HTTPS)<input type="url" name="image" placeholder="https://example.com/image.jpg" value="' . h((string)($record['image'] ?? '')) . '"></label>';
     $content .= '<label>Serverless world JSON URL (HTTPS)<input type="url" name="serverlessJsonURL" required placeholder="https://example.com/world.json" value="' . h((string)($record['serverlessJsonURL'] ?? '')) . '"></label>';
@@ -156,37 +156,7 @@ if ($path === '/login') {
 }
 
 if ($user !== null && $path === '/placenames') {
-    if ($method !== 'GET') {
-        http_response_code(405);
-        header('Allow: GET');
-        renderPage('Method not allowed', '<section class="card"><h1>Method not allowed</h1><a href="/">Return home</a></section>');
-    }
-    $records = $placenames->listByAuthor((int)$user['id']);
-    $content = '<section class="manager-heading"><div><p class="eyebrow">DREAM MANAGER</p><h1>Your Dreams</h1><p class="intro">Manage the worlds you have shared.</p></div><a class="button" href="/placenames/new">Add a Dream</a></section>';
-    if (isset($_GET['saved'])) {
-        $content .= '<p class="notice">Your Dream was saved.</p>';
-    } elseif (isset($_GET['deleted'])) {
-        $content .= '<p class="notice">Your Dream was deleted.</p>';
-    }
-    if ($records === []) {
-        $content .= '<section class="empty-state"><h2>Your collection starts here.</h2><p>Add a placename to make one of your serverless worlds discoverable.</p><a class="button" href="/placenames/new">Add your first Dream</a></section>';
-    } else {
-        $content .= '<div class="dream-list">';
-        foreach ($records as $record) {
-            $content .= '<article class="dream-item">';
-            if ((string)($record['image'] ?? '') !== '') {
-                $content .= '<img src="' . h((string)$record['image']) . '" alt="" loading="lazy">';
-            } else {
-                $content .= '<div class="dream-placeholder">✦</div>';
-            }
-            $content .= '<div class="dream-details"><h2>' . h((string)$record['name']) . '</h2><p>' . h((string)($record['description'] ?? '')) . '</p><span class="muted">Landing: ' . h((string)$record['path']) . '</span></div>';
-            $content .= '<div class="dream-actions"><a href="/placenames/' . (int)$record['id'] . '/edit">Edit</a><form method="post" action="/placenames/' . (int)$record['id'] . '/delete" onsubmit="return confirm(\'Delete this Dream? This cannot be undone.\')">' . csrfField($session->csrfToken()) . '<button class="danger-button" type="submit">Delete</button></form></div>';
-            $content .= '</article>';
-        }
-        $content .= '</div>';
-    }
-    $content .= '<p class="back-link"><a href="/">← Back to your account</a></p>';
-    renderPage('Your Dreams', $content);
+    redirectTo('/');
 }
 
 if ($user !== null && $path === '/placenames/new') {
@@ -201,7 +171,7 @@ if ($user !== null && $path === '/placenames/new') {
         } catch (InvalidArgumentException $exception) {
             $error = $exception->getMessage();
         } catch (Throwable $exception) {
-            error_log('Dreams placename creation failed: ' . $exception->getMessage());
+            error_log('Dreams place creation failed: ' . $exception->getMessage());
             $error = 'We could not save this Dream right now. Please try again.';
         }
     } elseif ($method !== 'GET') {
@@ -214,7 +184,7 @@ if ($user !== null && $path === '/placenames/new') {
         $content .= '<p class="error">' . h($error) . '</p>';
     }
     $content .= placenameForm($_POST, '/placenames/new', $session->csrfToken(), 'Create placename');
-    renderPage('Add a Dream', $content);
+    renderPage('Add a serverless place', $content);
 }
 
 if ($user !== null && preg_match('#\A/placenames/([1-9][0-9]*)/edit\z#D', $path, $matches)) {
@@ -222,7 +192,7 @@ if ($user !== null && preg_match('#\A/placenames/([1-9][0-9]*)/edit\z#D', $path,
     $record = $placenames->findById($id);
     if ($record === null || (int)$record['authorID'] !== (int)$user['id']) {
         http_response_code(404);
-        renderPage('Dream not found', '<section class="card"><h1>Dream not found</h1><p>This placename does not exist.</p><a href="/placenames">Back to your Dreams</a></section>');
+        renderPage('Place not found', '<section class="card"><h1>Dream not found</h1><p>This place does not exist.</p><a href="/placenames">Back to Places</a></section>');
     }
     if ($method === 'POST') {
         if (!$session->verifyCsrfToken((string)($_POST['csrf_token'] ?? ''))) {
@@ -236,7 +206,7 @@ if ($user !== null && preg_match('#\A/placenames/([1-9][0-9]*)/edit\z#D', $path,
             $error = $exception->getMessage();
             $record = array_merge($record, $_POST);
         } catch (Throwable $exception) {
-            error_log('Dreams placename update failed: ' . $exception->getMessage());
+            error_log('Dreams place update failed: ' . $exception->getMessage());
             $error = 'We could not update this Dream right now. Please try again.';
             $record = array_merge($record, $_POST);
         }
@@ -247,7 +217,7 @@ if ($user !== null && preg_match('#\A/placenames/([1-9][0-9]*)/edit\z#D', $path,
     }
     $content = isset($error) ? '<p class="error">' . h($error) . '</p>' : '';
     $content .= placenameForm($record, '/placenames/' . $id . '/edit', $session->csrfToken(), 'Save changes');
-    renderPage('Edit a Dream', $content);
+    renderPage('Edit place', $content);
 }
 
 if ($user !== null && preg_match('#\A/placenames/([1-9][0-9]*)/delete\z#D', $path, $matches)) {
@@ -264,7 +234,7 @@ if ($user !== null && preg_match('#\A/placenames/([1-9][0-9]*)/delete\z#D', $pat
         $placenames->delete((int)$matches[1], (int)$user['id']);
         redirectTo('/placenames?deleted=1');
     } catch (Throwable $exception) {
-        error_log('Dreams placename deletion failed: ' . $exception->getMessage());
+        error_log('Dreams place deletion failed: ' . $exception->getMessage());
         http_response_code(404);
         renderPage('Dream not found', '<section class="card"><h1>Dream not found</h1><a href="/placenames">Back to your Dreams</a></section>');
     }
@@ -279,10 +249,39 @@ if ($path !== '/') {
 }
 
 if ($user !== null) {
-    $content = '<section class="card"><p class="eyebrow">YOUR ACCOUNT</p><h1>Hello, ' . h($user['displayName']) . '.</h1>';
-    $content .= '<p class="intro">Your Dreams account is ready. Manage the worlds you have shared.</p>';
-    $content .= '<div class="account-actions"><a class="button" href="/placenames">Manage your Dreams</a><form method="post" action="/logout">' . csrfField($session->csrfToken()) . '<button class="secondary" type="submit">Log out</button></form></div></section>';
-} else {
+    $records = $placenames->listByAuthor((int)$user['id']);
+    $content = '<section class="dashboard-top"><div><p class="eyebrow">YOUR SPACE</p><h1>Hello, ' . h($user['displayName']) . '.</h1></div>';
+    $content .= '<form method="post" action="/logout">' . csrfField($session->csrfToken()) . '<button class="secondary" type="submit">Log out</button></form></section>';
+
+    $content .= '<details class="dashboard-section account-section"><summary>Account</summary>';
+    $content .= '<div class="section-body"><p><strong>' . h($user['displayName']) . '</strong></p><p class="muted">Your Dreams account settings.</p><p class="muted">Account settings will be available here.</p></div></details>';
+
+    $content .= '<details class="dashboard-section places-section" open><summary><span>Places</span><span class="section-count">' . count($records) . '</span></summary>';
+    $content .= '<div class="section-body"><div class="places-toolbar"><p class="intro">Manage your serverless places.</p><a class="button" href="/placenames/new">Add a serverless place</a></div>';
+    if (isset($_GET['saved'])) {
+        $content .= '<p class="notice">Your place was saved.</p>';
+    } elseif (isset($_GET['deleted'])) {
+        $content .= '<p class="notice">Your place was deleted.</p>';
+    }
+    if ($records === []) {
+        $content .= '<p class="empty-message">No places have been added yet.</p>';
+    } else {
+        $content .= '<div class="dream-list">';
+        foreach ($records as $record) {
+            $content .= '<article class="dream-item">';
+            if ((string)($record['image'] ?? '') !== '') {
+                $content .= '<img src="' . h((string)$record['image']) . '" alt="" loading="lazy">';
+            } else {
+                $content .= '<div class="dream-placeholder">✦</div>';
+            }
+            $content .= '<div class="dream-details"><h2>' . h((string)$record['name']) . '</h2><p>' . h((string)($record['description'] ?? '')) . '</p><span class="muted">Landing: ' . h((string)$record['path']) . '</span></div>';
+            $content .= '<div class="dream-actions"><a href="/placenames/' . (int)$record['id'] . '/edit">Edit</a><form method="post" action="/placenames/' . (int)$record['id'] . '/delete" onsubmit="return confirm(\\'Delete this place? This cannot be undone.\\')">' . csrfField($session->csrfToken()) . '<button class="danger-button" type="submit">Delete</button></form></div>';
+            $content .= '</article>';
+        }
+        $content .= '</div>';
+    }
+    $content .= '</div></details>';
+else {
     $content = '<section class="hero"><p class="eyebrow">EXPLORE BEYOND THE ORDINARY</p><h1>Every world has a story.<br>Find yours.</h1>';
     $content .= '<p class="intro">Dreams is a directory for discovering and sharing serverless worlds in Overte.</p>';
     $content .= '<div class="actions"><a class="button" href="/register">Create account</a><a class="text-link" href="/login">Log in</a></div></section>';
