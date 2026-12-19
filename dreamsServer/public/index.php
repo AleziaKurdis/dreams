@@ -273,7 +273,7 @@ if ($user !== null) {
                 $content .= '<div class="dream-placeholder">✦</div>';
             }
             $content .= '<div class="dream-details"><h2>' . h((string)$record['name']) . '</h2><p>' . h((string)($record['description'] ?? '')) . '</p><span class="muted">Landing: ' . h((string)$record['path']) . '</span></div>';
-            $content .= '<div class="dream-actions"><a href="/placenames/' . (int)$record['id'] . '/edit">Edit</a><form method="post" action="/placenames/' . (int)$record['id'] . '/delete" onsubmit="return confirm(\\'Delete this place? This cannot be undone.\\')">' . csrfField($session->csrfToken()) . '<button class="danger-button" type="submit">Delete</button></form></div>';
+            $content .= '<div class="dream-actions"><a href="/placenames/' . (int)$record['id'] . '/edit">Edit</a><form method="post" action="/placenames/' . (int)$record['id'] . '/delete" onsubmit="return confirm(\'Delete this place? This cannot be undone.\')">' . csrfField($session->csrfToken()) . '<button class="danger-button" type="submit">Delete</button></form></div>';
             $content .= '</article>';
         }
         $content .= '</div>';
