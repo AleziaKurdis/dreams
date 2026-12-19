@@ -149,6 +149,9 @@ final class PlacenameRepository
         $image = trim((string)($input['image'] ?? ''));
         $source = trim((string)($input['serverlessJsonURL'] ?? ''));
         $path = trim((string)($input['path'] ?? ''));
+        $publicVisible = array_key_exists('publicVisible', $input)
+            ? filter_var($input['publicVisible'], FILTER_VALIDATE_BOOLEAN)
+            : true;
 
         $descriptionLength = preg_match_all('/./us', $description);
         if ($validateName) {
@@ -176,6 +179,7 @@ final class PlacenameRepository
             'description' => $description,
             'serverlessJsonURL' => $source,
             'path' => $this->normalizePath($path),
+            'publicVisible' => $publicVisible,
         ];
     }
 

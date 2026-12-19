@@ -42,6 +42,9 @@ try {
     assertPlacename($created['id'] === 1, 'First placename should receive ID 1.');
     assertPlacename($created['authorID'] === 7, 'Owner ID must come from the server-side argument.');
     assertPlacename($created['path'] === '/230,345,344/0,1,0,0', 'A unit quaternion should remain unchanged.');
+    assertPlacename($created['publicVisible'] === true, 'Public visibility should default to true for new places.');
+    $privatePlace = $repository->create(7, array_merge($input, ['name' => 'Private Place', 'publicVisible' => '0']));
+    assertPlacename($privatePlace['publicVisible'] === false, 'An explicitly unchecked public visibility option should be stored as false.');
     assertPlacename(!$repository->isNameAvailable(''), 'An empty name should not be reported as available.');
     assertPlacename($repository->isNameAvailable('A Different Place'), 'A name not in use should be available.');
     assertPlacename(!$repository->isNameAvailable('crystal garden'), 'An existing name should be unavailable case-insensitively.');
@@ -81,6 +84,10 @@ try {
     $updated = $repository->update(1, 7, ['description' => 'Updated description', 'image' => 'https://example.test/updated.jpg', 'serverlessJsonURL' => 'https://example.test/updated-world.json', 'path' => '']);
     assertPlacename($updated['name'] === 'Crystal Garden', 'Editing without a submitted name must preserve its existing name.');
     assertPlacename($updated['description'] === 'Updated description', 'Owner should be able to update editable fields.');
+    $privateUpdate = $repository->update(1, 7, ['description' => 'Private now', 'image' => '', 'serverlessJsonURL' => 'https://example.test/world.json', 'path' => '', 'publicVisible' => '0']);
+    assertPlacename($privateUpdate['publicVisible'] === false, 'Editing should persist public visibility as false.');
+    $publicUpdate = $repository->update(1, 7, ['description' => 'Public again', 'image' => 'https://example.test/crystal.jpg', 'serverlessJsonURL' => 'https://example.test/world.json', 'path' => '', 'publicVisible' => '1']);
+    assertPlacename($publicUpdate['publicVisible'] === true, 'Editing should persist public visibility as true.');
     $tamperedUpdate = $repository->update(1, 7, array_merge($input, ['name' => 'NotAllowed']));
     assertPlacename($tamperedUpdate['name'] === 'Crystal Garden', 'A submitted replacement name must be ignored during editing.');
     expectPlacenameException(
