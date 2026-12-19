@@ -26,7 +26,6 @@ final class PlacenameRepository
         }
 
         $record = $this->validatedFields($input);
-
         $records = $this->store->modifyArray(self::FILE, function (array $records) use ($record, $authorId): array {
             foreach ($records as $existing) {
                 if (strcasecmp((string)($existing['name'] ?? ''), $record['name']) === 0) {
@@ -126,6 +125,10 @@ final class PlacenameRepository
         });
     }
 
+    /**
+     * Validate and canonicalize the landing path documented in navigation.md.
+     * Position coordinates are bounded; the quaternion is normalized.
+     */
     private function validatedFields(array $input): array
     {
         $name = trim((string)($input['name'] ?? ''));
@@ -134,10 +137,12 @@ final class PlacenameRepository
         $source = trim((string)($input['serverlessJsonURL'] ?? ''));
         $path = trim((string)($input['path'] ?? ''));
 
-        if ($name === '' || mb_strlen($name) > 80) {
+        $nameLength = preg_match_all('/./us', $name);
+        $descriptionLength = preg_match_all('/./us', $description);
+        if ($name === '' || $nameLength === false || $nameLength > 80) {
             throw new InvalidArgumentException('Placename is required and must be 80 characters or fewer.');
         }
-        if (mb_strlen($description) > 2000) {
+        if ($descriptionLength === false || $descriptionLength > 2000) {
             throw new InvalidArgumentException('Description must be 2000 characters or fewer.');
         }
         if (!$this->isHttpsUrl($source)) {
@@ -146,17 +151,73 @@ final class PlacenameRepository
         if ($image !== '' && !$this->isHttpsUrl($image)) {
             throw new InvalidArgumentException('Image URL must use HTTPS.');
         }
-        if (!preg_match('/\A\/[-0-9.,]+\/[-0-9.,]+\z/', $path)) {
-            throw new InvalidArgumentException('Path must use /x,y,z/x,y,z,w format.');
-        }
 
         return [
             'name' => $name,
             'image' => $image,
             'description' => $description,
             'serverlessJsonURL' => $source,
-            'path' => $path,
+            'path' => $this->normalizePath($path),
         ];
+    }
+
+    private function normalizePath(string $path): string
+    {
+        if (!preg_match('/\A\/([^\/]+)\/([^\/]+)\z/D', $path, $matches)) {
+            throw new InvalidArgumentException('Path must use /x,y,z/x,y,z,w format.');
+        }
+
+        $position = explode(',', $matches[1]);
+        $orientation = explode(',', $matches[2]);
+        if (count($position) !== 3 || count($orientation) !== 4) {
+            throw new InvalidArgumentException('Path must contain three position and four orientation values.');
+        }
+
+        $coordinates = [];
+        foreach ($position as $value) {
+            $number = $this->parseFiniteNumber($value);
+            if ($number < -16000 || $number > 16000) {
+                throw new InvalidArgumentException('Position coordinates must be between -16000 and 16000.');
+            }
+            $coordinates[] = $number;
+        }
+
+        $quaternion = [];
+        $magnitudeSquared = 0.0;
+        foreach ($orientation as $value) {
+            $number = $this->parseFiniteNumber($value);
+            $quaternion[] = $number;
+            $magnitudeSquared += $number * $number;
+        }
+        if (!is_finite($magnitudeSquared) || $magnitudeSquared < 1.0e-24) {
+            throw new InvalidArgumentException('Orientation must be a non-zero quaternion.');
+        }
+
+        $magnitude = sqrt($magnitudeSquared);
+        $normalized = array_map(static fn (float $value): float => $value / $magnitude, $quaternion);
+
+        return '/' . implode(',', array_map($this->formatNumber(...), $coordinates))
+            . '/' . implode(',', array_map($this->formatNumber(...), $normalized));
+    }
+
+    private function parseFiniteNumber(string $value): float
+    {
+        if (!preg_match('/\A[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?\z/D', $value)) {
+            throw new InvalidArgumentException('Path coordinates must be finite numeric values.');
+        }
+        $number = (float)$value;
+        if (!is_finite($number)) {
+            throw new InvalidArgumentException('Path coordinates must be finite numeric values.');
+        }
+        return $number;
+    }
+
+    private function formatNumber(float $number): string
+    {
+        if (abs($number) < 1.0e-12) {
+            $number = 0.0;
+        }
+        return sprintf('%.10g', $number);
     }
 
     private function isHttpsUrl(string $url): bool
