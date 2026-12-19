@@ -42,6 +42,9 @@ try {
     assertPlacename($created['id'] === 1, 'First placename should receive ID 1.');
     assertPlacename($created['authorID'] === 7, 'Owner ID must come from the server-side argument.');
     assertPlacename($created['path'] === '/230,345,344/0,1,0,0', 'A unit quaternion should remain unchanged.');
+    assertPlacename(!$repository->isNameAvailable(''), 'An empty name should not be reported as available.');
+    assertPlacename($repository->isNameAvailable('A Different Place'), 'A name not in use should be available.');
+    assertPlacename(!$repository->isNameAvailable('crystal garden'), 'An existing name should be unavailable case-insensitively.');
 
     $normalized = $repository->create(7, array_merge($input, [
         'name' => 'Quaternion Test',

@@ -63,7 +63,7 @@ function placenameForm(array $record, string $action, string $csrfToken, string 
     $content .= '<label><span class="field-label">Serverless world JSON URL (HTTPS) <span class="required-indicator">*</span></span><input type="url" name="serverlessJsonURL" required placeholder="https://example.com/world.json" value="' . h((string)($record['serverlessJsonURL'] ?? '')) . '"></label>';
     $content .= '<label><span class="field-label">Landing path</span><input name="path" value="' . h((string)($record['path'] ?? '')) . '"><span class="field-help">(Format: /x,y,z/x,y,z,w) If left null, Dreams will use the default landing path from the JSON.</span></label>';
     $content .= '<p class="field-help">Position: three coordinates from -16000 to 16000. Orientation: four quaternion values. The quaternion is normalized when saved.</p>';
-    $content .= '<div class="form-actions"><button type="submit">' . h($buttonLabel) . '</button><a class="text-link" href="/">Cancel</a></div></form></section>';
+    $content .= '<div class="form-actions"><button type="submit">' . h($buttonLabel) . '</button><a class="button secondary-button" href="/">Cancel</a></div></form></section>';
     $content .= '<script>
 (function () {
  const visibility=document.getElementById("public-visible");
