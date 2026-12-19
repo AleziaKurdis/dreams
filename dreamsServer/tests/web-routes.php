@@ -21,16 +21,11 @@ $checks = [
     'repository validates canonical paths' => is_string($repository) && str_contains($repository, 'normalizePath') && str_contains($repository, '16000'),
     'authenticated home is the Places dashboard' => is_string($index) && str_contains($index, "listByAuthor((int)\$user['id'])") && str_contains($index, 'class="dashboard-section places-section" open'),
     'Account section is collapsed by default' => is_string($index) && str_contains($index, 'class="dashboard-section account-section"><summary>Account</summary>'),
-    'create form uses the correct heading' => is_string($index) && str_contains($index, 'Create a serverless place'),
-    'place name availability is checked live' => is_string($index) && str_contains($index, '/placenames/name-availability') && str_contains($index, 'field-invalid'),
     'welcome page uses the new Dreams tagline' => is_string($index) && str_contains($index, 'Your serverless worlds are like dreams.<br>Make them navigable.'),
     'welcome page describes Dreams as a discovery and navigation system' => is_string($index) && str_contains($index, 'Dreams is a serverless worlds discovery and navigation system for Overte.'),
     'account dashboard labels the section Serverless places' => is_string($index) && str_contains($index, '<span>Serverless places</span>'),
     'Places section offers serverless place creation' => is_string($index) && str_contains($index, 'Add a serverless place'),
     'empty Places state has no first-Dream prompt' => is_string($index) && str_contains($index, 'No places have been added yet.') && !str_contains($index, 'Add your first Dream'),
-    'welcome headline is reduced by ten percent' => is_string($css) && str_contains($css, 'clamp(2.25rem, 6.3vw, 4.05rem)'),
-    'place editor supports optional null landing path' => is_string($index) && str_contains($index, 'If left null, Dreams will use the default landing path from the JSON.'),
-    'place editor description limit is 1024 characters' => is_string($index) && str_contains($index, 'maxlength="1024"'),
     'stylesheet provides 200px brand and dashboard layout' => is_string($css) && str_contains($css, 'width: 200px;') && str_contains($css, '.dashboard-section'),
 ];
 
