@@ -38,7 +38,6 @@ body {
     width: 200px;
     height: 200px;
     object-fit: contain;
-    height: auto;
 }
 .content-area {
     grid-column: 2;
