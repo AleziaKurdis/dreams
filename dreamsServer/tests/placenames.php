@@ -45,6 +45,16 @@ try {
     assertPlacename(!$repository->isNameAvailable(''), 'An empty name should not be reported as available.');
     assertPlacename($repository->isNameAvailable('A Different Place'), 'A name not in use should be available.');
     assertPlacename(!$repository->isNameAvailable('crystal garden'), 'An existing name should be unavailable case-insensitively.');
+    $nullPath = $repository->create(7, array_merge($input, ['name' => 'NullPath', 'path' => '']));
+    assertPlacename($nullPath['path'] === null, 'An empty landing path should be stored as null.');
+    foreach (['Place Name', 'bad/name', 'name?query', 'name#fragment', 'étoile'] as $invalidName) {
+        expectPlacename(
+            fn () => $repository->create(7, array_merge($input, ['name' => $invalidName])),
+            'Names containing characters outside the URL-safe whitelist must be rejected.'
+        );
+    }
+    $urlSafeName = $repository->create(7, array_merge($input, ['name' => 'A-z_09.~']));
+    assertPlacename($urlSafeName['name'] === 'A-z_09.~', 'All explicitly allowed URL-safe characters should be accepted.');
 
     $normalized = $repository->create(7, array_merge($input, [
         'name' => 'Quaternion Test',

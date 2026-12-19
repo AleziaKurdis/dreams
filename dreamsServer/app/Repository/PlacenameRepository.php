@@ -148,6 +148,9 @@ final class PlacenameRepository
         if ($name === '' || $nameLength === false || $nameLength > 80) {
             throw new InvalidArgumentException('Placename is required and must be 80 characters or fewer.');
         }
+        if (preg_match('/\\A[A-Za-z0-9._~-]+\\z/D', $name) !== 1) {
+            throw new InvalidArgumentException('Placename may contain only letters, numbers, hyphens, underscores, tildes, and periods.');
+        }
         if ($descriptionLength === false || $descriptionLength > 2000) {
             throw new InvalidArgumentException('Description must be 2000 characters or fewer.');
         }
@@ -167,8 +170,11 @@ final class PlacenameRepository
         ];
     }
 
-    private function normalizePath(string $path): string
+    private function normalizePath(string $path): ?string
     {
+        if ($path === '') {
+            return null;
+        }
         if (!preg_match('/\A\/([^\/]+)\/([^\/]+)\z/D', $path, $matches)) {
             throw new InvalidArgumentException('Path must use /x,y,z/x,y,z,w format.');
         }

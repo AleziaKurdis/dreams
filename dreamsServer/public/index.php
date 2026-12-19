@@ -52,7 +52,7 @@ function placenameForm(array $record, string $action, string $csrfToken, string 
     $content .= '<p class="intro">Describe your place and choose where visitors will arrive.</p>';
     $content .= '<form method="post" action="' . h($action) . '" class="placename-form">' . csrfField($csrfToken);
     if ($isCreate) {
-        $content .= '<label><span class="field-label">Place Name <span class="required-indicator">*</span></span><input id="place-name" name="name" maxlength="80" required autocomplete="off" data-availability-url="/placenames/name-availability" value="' . h((string)($record['name'] ?? '')) . '"><span id="place-name-feedback" class="field-feedback" aria-live="polite"></span></label>';
+        $content .= '<label><span class="field-label">Place Name <span class="required-indicator">*</span></span><input id="place-name" name="name" maxlength="80" required autocomplete="off" data-availability-url="/placenames/name-availability" value="' . h((string)($record['name'] ?? '')) . '"><span id="place-name-feedback" class="field-feedback" aria-live="polite">&nbsp;</span></label>';
     } else {
         $content .= '<label><span class="field-label">Place Name</span><input value="' . h((string)($record['name'] ?? '')) . '" disabled><span class="field-help">Place names cannot be changed after creation. You can delete this place if needed.</span></label>';
     }
@@ -86,8 +86,15 @@ function placenameForm(array $record, string $action, string $csrfToken, string 
  let timer=null, controller=null, available=null;
  input.addEventListener("input",function(){
   clearTimeout(timer); if(controller)controller.abort(); available=null;
-  input.classList.remove("field-invalid","field-valid"); feedback.textContent="";
+  input.classList.remove("field-invalid","field-valid"); feedback.innerHTML="&nbsp;";
   const value=input.value.trim(); if(!value)return;
+  if(!/^[A-Za-z0-9._~-]+$/.test(value)){
+   available=false;
+   input.classList.add("field-invalid");
+   feedback.textContent="Use only letters (A-Z, a-z), numbers (0-9), hyphen (-), underscore (_), tilde (~), and period (.).";
+   feedback.classList.add("feedback-error");
+   return;
+  }
   timer=setTimeout(async function(){
    controller=new AbortController();
    try{
@@ -213,7 +220,9 @@ if ($user !== null && $path === '/placenames/name-availability') {
         exit;
     }
     $name = trim((string)($_GET['name'] ?? ''));
-    $available = $name !== '' && $placenames->isNameAvailable($name);
+    $available = $name !== ''
+        && preg_match('/\\A[A-Za-z0-9._~-]+\\z/D', $name) === 1
+        && $placenames->isNameAvailable($name);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
     echo json_encode(['available' => $available], JSON_THROW_ON_ERROR);
