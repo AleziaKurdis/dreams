@@ -27,8 +27,9 @@ function renderPage(string $title, string $content): never
     echo '<meta name="viewport" content="width=device-width, initial-scale=1">';
     echo '<title>' . $pageTitle . ' · Dreams</title>';
     echo '<link rel="stylesheet" href="/assets/dreams.css"></head><body>';
-    echo '<main class="page"><header class="brand"><a href="/">Dreams</a><span>Find your next world.</span></header>';
-    echo $content;
+    echo '<main class="page">';
+    echo '<header class="brand"><a href="/" aria-label="Dreams home"><img src="/assets/logo.png" alt="Dreams"></a></header>';
+    echo '<div class="content-area">' . $content . '</div>';
     echo '<footer>Dreams · A world is only a URL away.</footer></main></body></html>';
     exit;
 }
