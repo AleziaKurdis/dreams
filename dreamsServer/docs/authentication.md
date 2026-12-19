@@ -5,7 +5,7 @@ from any future public API or Overte client credentials.
 
 ## Current implementation
 
-`Dreams\Security\WebSession` provides:
+`Dreams\\Security\\WebSession` provides:
 
 - PHP password verification through the existing `UserRepository`.
 - A dedicated `DREAMSSESSID` cookie with HttpOnly and SameSite=Lax attributes.
@@ -17,8 +17,22 @@ from any future public API or Overte client credentials.
   eight failed attempts are permitted in a rolling 15-minute window.
 - Logout that clears session data and expires the session cookie.
 
-The login attempt state is stored in the private `login_attempts.json` file
-through `JsonFileStore`. It must remain in the private data directory.
+## Browser routes
+
+The public front controller currently provides:
+
+- `GET /register` and `POST /register` — create an account and sign in.
+- `GET /login` and `POST /login` — authenticate an existing account.
+- `POST /logout` — end the current session (CSRF protected).
+- `GET /` — public landing page or authenticated welcome page.
+
+Registration validates the CSRF token and delegates account validation,
+uniqueness checks, and password hashing to `UserRepository`. Login errors
+are intentionally generic so the page does not reveal whether a username
+exists. Logout is POST-only.
+
+The current authenticated home page is a temporary welcome screen. Placename
+management will be added in a later milestone.
 
 ## Integration requirements
 
@@ -33,17 +47,14 @@ Every state-changing browser route must:
 Call `start()` before sending output. Do not trust forwarded HTTPS headers unless
 the deployment explicitly configures and validates a trusted reverse proxy.
 
-## Test
+## Tests
 
-Run:
+Run from the deployed Dreams project directory:
 
 ```sh
-php dreamsServer/tests/web-session.php
+php tests/storage.php
+php tests/web-session.php
+php tests/web-routes.php
 ```
 
-Expected output:
-
-`All Dreams web session tests passed.`
-
-The next implementation step is to connect this service to registration, login,
-logout, and the authenticated Dream Manager pages.
+All test scripts are CLI-only and must remain inaccessible over HTTP.
