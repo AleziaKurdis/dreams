@@ -1,0 +1,15 @@
+Options -Indexes
+RewriteEngine On
+
+# Normalize requests for real public directories before Apache's directory
+# redirect can expose an internal /public/ path.
+RewriteCond %{REQUEST_URI} !/$
+RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -d
+RewriteRule ^(.+)$ /$1/ [R=301,L]
+
+# Never expose application code, configuration, storage, tests, or support files.
+RewriteRule ^(app|bin|certificates|config|data|docs|tests)(/|$) - [F,L]
+
+# Keep the public directory internal: visitors use clean URLs without /public/.
+RewriteCond %{REQUEST_URI} !^/public/
+RewriteRule ^(.*)$ public/$1 [L]
