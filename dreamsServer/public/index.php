@@ -52,21 +52,35 @@ function placenameForm(array $record, string $action, string $csrfToken, string 
     $content .= '<p class="intro">Describe your place and choose where visitors will arrive.</p>';
     $content .= '<form method="post" action="' . h($action) . '" class="placename-form">' . csrfField($csrfToken);
     if ($isCreate) {
-        $content .= '<label>Place Name <span class="required-indicator">*</span><input id="place-name" name="name" maxlength="80" required autocomplete="off" data-availability-url="/placenames/name-availability" value="' . h((string)($record['name'] ?? '')) . '"><span id="place-name-feedback" class="field-feedback" aria-live="polite"></span></label>';
+        $content .= '<label><span class="field-label">Place Name <span class="required-indicator">*</span></span><input id="place-name" name="name" maxlength="80" required autocomplete="off" data-availability-url="/placenames/name-availability" value="' . h((string)($record['name'] ?? '')) . '"><span id="place-name-feedback" class="field-feedback" aria-live="polite"></span></label>';
     } else {
-        $content .= '<label>Place Name<input value="' . h((string)($record['name'] ?? '')) . '" disabled><span class="field-help">Place names cannot be changed after creation. You can delete this place if needed.</span></label>';
+        $content .= '<label><span class="field-label">Place Name</span><input value="' . h((string)($record['name'] ?? '')) . '" disabled><span class="field-help">Place names cannot be changed after creation. You can delete this place if needed.</span></label>';
     }
-    $content .= '<label>Description <span class="optional-indicator">(optional)</span><textarea name="description" maxlength="1024" rows="4">' . h((string)($record['description'] ?? '')) . '</textarea><span class="field-help">Maximum 1024 characters.</span></label>';
+    $content .= '<label><span class="field-label">Description</span><textarea name="description" maxlength="1024" rows="4">' . h((string)($record['description'] ?? '')) . '</textarea><span class="field-help">Maximum 1024 characters.</span></label>';
     $isPublic = !array_key_exists('publicVisible', $record) || (bool)$record['publicVisible'];
-    $content .= '<input type="hidden" name="publicVisible" value="0"><label class="checkbox-label"><input id="public-visible" type="checkbox" name="publicVisible" value="1"' . ($isPublic ? ' checked' : '') . '> Visible publicly in Dreams application</label>';
-    $content .= '<label>Thumbnail (HTTPS) <span class="optional-indicator">(optional)</span><input id="place-thumbnail" type="url" name="image" placeholder="https://example.com/image.jpg" value="' . h((string)($record['image'] ?? '')) . '"><span class="field-help">A thumbnail is required when this place is publicly visible.</span></label>';
-    $content .= '<label>Serverless world JSON URL (HTTPS) <span class="required-indicator">*</span><input type="url" name="serverlessJsonURL" required placeholder="https://example.com/world.json" value="' . h((string)($record['serverlessJsonURL'] ?? '')) . '"></label>';
-    $content .= '<label>Landing path <span class="optional-indicator">(optional)</span><span class="field-pattern">Pattern: /0,0,0/0,0,0,1</span><input name="path" placeholder="/x,y,z/x,y,z,w" value="' . h((string)($record['path'] ?? '')) . '"><span class="field-help">If left null, Dreams will use the default landing path from the JSON.</span></label>';
+    $content .= '<input type="hidden" name="publicVisible" value="0"><label class="checkbox-label"><input id="public-visible" type="checkbox" name="publicVisible" value="1"' . ($isPublic ? ' checked' : '') . '> <span>Visible publicly in Dreams application</span></label>';
+    $content .= '<label><span class="field-label">Thumbnail (HTTPS) <span id="thumbnail-required-indicator" class="required-indicator"' . ($isPublic ? '' : ' hidden') . '>*</span></span><input id="place-thumbnail" type="url" name="image" placeholder="https://example.com/image.jpg" value="' . h((string)($record['image'] ?? '')) . '"></label>';
+    $content .= '<label><span class="field-label">Serverless world JSON URL (HTTPS) <span class="required-indicator">*</span></span><input type="url" name="serverlessJsonURL" required placeholder="https://example.com/world.json" value="' . h((string)($record['serverlessJsonURL'] ?? '')) . '"></label>';
+    $content .= '<label><span class="field-label">Landing path</span><input name="path" value="' . h((string)($record['path'] ?? '')) . '"><span class="field-help">(Format: /x,y,z/x,y,z,w) If left null, Dreams will use the default landing path from the JSON.</span></label>';
     $content .= '<p class="field-help">Position: three coordinates from -16000 to 16000. Orientation: four quaternion values. The quaternion is normalized when saved.</p>';
     $content .= '<div class="form-actions"><button type="submit">' . h($buttonLabel) . '</button><a class="text-link" href="/">Cancel</a></div></form></section>';
-    if ($isCreate) {
-        $content .= '<script>
+    $content .= '<script>
 (function () {
+ const visibility=document.getElementById("public-visible");
+ const thumbnail=document.getElementById("place-thumbnail");
+ const indicator=document.getElementById("thumbnail-required-indicator");
+ if(visibility&&thumbnail&&indicator){
+  const updateThumbnailRequirement=function(){
+   thumbnail.required=visibility.checked;
+   indicator.hidden=!visibility.checked;
+  };
+  visibility.addEventListener("change",updateThumbnailRequirement);
+  updateThumbnailRequirement();
+ }
+})();
+';
+    if ($isCreate) {
+        $content .= '(function () {
  const input=document.getElementById("place-name"), feedback=document.getElementById("place-name-feedback");
  if(!input||!feedback)return;
  let timer=null, controller=null, available=null;
@@ -78,8 +92,10 @@ function placenameForm(array $record, string $action, string $csrfToken, string 
    controller=new AbortController();
    try{
     const response=await fetch(input.dataset.availabilityUrl+"?name="+encodeURIComponent(value),{headers:{"Accept":"application/json"},signal:controller.signal});
+    if(!response.ok)throw new Error("Availability request failed.");
     const result=await response.json(); if(input.value.trim()!==value)return;
-    available=result.available===true; input.classList.toggle("field-invalid",!available); input.classList.toggle("field-valid",available);
+    available=result.available===true;
+    input.classList.toggle("field-invalid",!available); input.classList.toggle("field-valid",available);
     feedback.textContent=available?"This name is available.":"This name is already in use.";
     feedback.classList.toggle("feedback-error",!available); feedback.classList.toggle("feedback-success",available);
    }catch(error){if(error.name!=="AbortError"){available=null;feedback.textContent="Availability could not be checked; the name will be validated when saved.";}}
@@ -87,14 +103,9 @@ function placenameForm(array $record, string $action, string $csrfToken, string 
  });
  input.form.addEventListener("submit",function(event){if(available===false){event.preventDefault();input.focus();}});
 })();
-(function(){
- const visibility=document.getElementById("public-visible"), thumbnail=document.getElementById("place-thumbnail");
- if(!visibility||!thumbnail)return;
- const update=function(){thumbnail.required=visibility.checked;};
- visibility.addEventListener("change",update); update();
-})();
-</script>';
+';
     }
+    $content .= '</script>';
     return $content;
 }
 
