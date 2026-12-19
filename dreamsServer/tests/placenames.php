@@ -78,8 +78,11 @@ try {
         'A zero quaternion should be rejected.'
     );
 
-    $updated = $repository->update(1, 7, array_merge($input, ['name' => 'Crystal Garden Updated']));
-    assertPlacename($updated['name'] === 'Crystal Garden Updated', 'Owner should be able to update a record.');
+    $updated = $repository->update(1, 7, ['description' => 'Updated description', 'image' => 'https://example.test/updated.jpg', 'serverlessJsonURL' => 'https://example.test/updated-world.json', 'path' => '']);
+    assertPlacename($updated['name'] === 'Crystal Garden', 'Editing without a submitted name must preserve its existing name.');
+    assertPlacename($updated['description'] === 'Updated description', 'Owner should be able to update editable fields.');
+    $tamperedUpdate = $repository->update(1, 7, array_merge($input, ['name' => 'NotAllowed']));
+    assertPlacename($tamperedUpdate['name'] === 'Crystal Garden', 'A submitted replacement name must be ignored during editing.');
     expectPlacenameException(
         fn () => $repository->update(1, 8, array_merge($input, ['name' => 'Hijacked'])),
         'A different user must not update the record.'

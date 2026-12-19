@@ -83,7 +83,14 @@ final class PlacenameRepository
 
     public function update(int $id, int $authorId, array $input): array
     {
-        $fields = $this->validatedFields($input);
+        $existing = $this->findById($id);
+        if ($existing === null) {
+            throw new RuntimeException('Placename not found.');
+        }
+        if ((int)($existing['authorID'] ?? 0) !== $authorId) {
+            throw new RuntimeException('You do not own this placename.');
+        }
+        $fields = $this->validatedFields($input, (string)($existing['name'] ?? ''), false);
         $updated = null;
 
         $this->store->modifyArray(self::FILE, function (array $records) use ($id, $authorId, $fields, &$updated): array {
@@ -135,21 +142,23 @@ final class PlacenameRepository
      * Validate and canonicalize the landing path documented in navigation.md.
      * Position coordinates are bounded; the quaternion is normalized.
      */
-    private function validatedFields(array $input): array
+    private function validatedFields(array $input, ?string $fixedName = null, bool $validateName = true): array
     {
-        $name = trim((string)($input['name'] ?? ''));
+        $name = $fixedName ?? trim((string)($input['name'] ?? ''));
         $description = trim((string)($input['description'] ?? ''));
         $image = trim((string)($input['image'] ?? ''));
         $source = trim((string)($input['serverlessJsonURL'] ?? ''));
         $path = trim((string)($input['path'] ?? ''));
 
-        $nameLength = preg_match_all('/./us', $name);
         $descriptionLength = preg_match_all('/./us', $description);
-        if ($name === '' || $nameLength === false || $nameLength > 80) {
-            throw new InvalidArgumentException('Placename is required and must be 80 characters or fewer.');
-        }
-        if (preg_match('/\\A[A-Za-z0-9._~-]+\\z/D', $name) !== 1) {
-            throw new InvalidArgumentException('Placename may contain only letters, numbers, hyphens, underscores, tildes, and periods.');
+        if ($validateName) {
+            $nameLength = preg_match_all('/./us', $name);
+            if ($name === '' || $nameLength === false || $nameLength > 80) {
+                throw new InvalidArgumentException('Placename is required and must be 80 characters or fewer.');
+            }
+            if (preg_match('/\\A[A-Za-z0-9._~-]+\\z/D', $name) !== 1) {
+                throw new InvalidArgumentException('Placename may contain only letters, numbers, hyphens, underscores, tildes, and periods.');
+            }
         }
         if ($descriptionLength === false || $descriptionLength > 2000) {
             throw new InvalidArgumentException('Description must be 2000 characters or fewer.');
