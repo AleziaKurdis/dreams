@@ -348,6 +348,6 @@ if ($user !== null) {
 } else {
     $content = '<section class="hero"><p class="eyebrow">EXPLORE BEYOND THE ORDINARY</p><h1>Your serverless worlds are like dreams.<br>Make them navigable.</h1>';
     $content .= '<p class="intro">Dreams is a serverless worlds discovery and navigation system for Overte.</p>';
-    $content .= '<div class="actions"><a class="button" href="/register">Create account</a><a class="text-link" href="/login">Log in</a></div></section>';
+    $content .= '<div class="actions"><a class="button" href="/register">Create account</a><a class="button secondary-button" href="/login">Log in</a></div></section>';
 }
 renderPage('Home', $content);
