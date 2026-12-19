@@ -33,6 +33,7 @@ try {
     $input = [
         'name' => 'Crystal Garden',
         'image' => 'https://example.test/crystal.jpg',
+        'publicVisible' => '1',
         'description' => 'A quiet place.',
         'serverlessJsonURL' => 'https://example.test/world.json',
         'path' => '/230,345,344/0,1,0,0',
@@ -42,6 +43,12 @@ try {
     assertPlacename($created['id'] === 1, 'First placename should receive ID 1.');
     assertPlacename($created['authorID'] === 7, 'Owner ID must come from the server-side argument.');
     assertPlacename($created['path'] === '/230,345,344/0,1,0,0', 'A unit quaternion should remain unchanged.');
+    assertPlacename($created['publicVisible'] === true, 'Public visibility should be enabled when selected.');
+    $private = $repository->create(7, array_merge($input, ['name' => 'Private Place', 'publicVisible' => '0', 'image' => '', 'path' => '']));
+    assertPlacename($private['publicVisible'] === false, 'Public visibility can be disabled.');
+    assertPlacename($private['path'] === null, 'An empty landing path should be stored as null.');
+    expectPlacenameException(fn () => $repository->create(7, array_merge($input, ['name' => 'Missing Thumbnail', 'image' => ''])), 'A public place must have a thumbnail.');
+    expectPlacenameException(fn () => $repository->create(7, array_merge($input, ['name' => 'Long Description', 'description' => str_repeat('a', 1025)])), 'Descriptions longer than 1024 characters should be rejected.');
 
     $normalized = $repository->create(7, array_merge($input, [
         'name' => 'Quaternion Test',
@@ -65,8 +72,8 @@ try {
         'A zero quaternion should be rejected.'
     );
 
-    $updated = $repository->update(1, 7, array_merge($input, ['name' => 'Crystal Garden Updated']));
-    assertPlacename($updated['name'] === 'Crystal Garden Updated', 'Owner should be able to update a record.');
+    $updated = $repository->update(1, 7, array_merge($input, ['name' => 'Tampered Name']));
+    assertPlacename($updated['name'] === 'Crystal Garden', 'The place name must remain unchanged during an edit.');
     expectPlacenameException(
         fn () => $repository->update(1, 8, array_merge($input, ['name' => 'Hijacked'])),
         'A different user must not update the record.'
