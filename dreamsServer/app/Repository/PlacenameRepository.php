@@ -67,11 +67,6 @@ final class PlacenameRepository
         return null;
     }
 
-    public function isNameAvailable(string $name): bool
-    {
-        return trim($name) !== '' && $this->findByName($name) === null;
-    }
-
     public function listByAuthor(int $authorId): array
     {
         return array_values(array_filter(
@@ -82,11 +77,7 @@ final class PlacenameRepository
 
     public function update(int $id, int $authorId, array $input): array
     {
-        $existing = $this->findById($id);
-        if ($existing === null) {
-            throw new RuntimeException('Placename not found.');
-        }
-        $fields = $this->validatedFields($input, (string)$existing['name']);
+        $fields = $this->validatedFields($input);
         $updated = null;
 
         $this->store->modifyArray(self::FILE, function (array $records) use ($id, $authorId, $fields, &$updated): array {
@@ -138,50 +129,40 @@ final class PlacenameRepository
      * Validate and canonicalize the landing path documented in navigation.md.
      * Position coordinates are bounded; the quaternion is normalized.
      */
-    private function validatedFields(array $input, ?string $fixedName = null): array
+    private function validatedFields(array $input): array
     {
-        $name = $fixedName !== null ? $fixedName : trim((string)($input['name'] ?? ''));
+        $name = trim((string)($input['name'] ?? ''));
         $description = trim((string)($input['description'] ?? ''));
         $image = trim((string)($input['image'] ?? ''));
         $source = trim((string)($input['serverlessJsonURL'] ?? ''));
         $path = trim((string)($input['path'] ?? ''));
-        $publicVisible = array_key_exists('publicVisible', $input)
-            ? in_array((string)$input['publicVisible'], ['1', 'true', 'on'], true)
-            : true;
 
         $nameLength = preg_match_all('/./us', $name);
         $descriptionLength = preg_match_all('/./us', $description);
         if ($name === '' || $nameLength === false || $nameLength > 80) {
             throw new InvalidArgumentException('Placename is required and must be 80 characters or fewer.');
         }
-        if ($descriptionLength === false || $descriptionLength > 1024) {
-            throw new InvalidArgumentException('Description must be 1024 characters or fewer.');
+        if ($descriptionLength === false || $descriptionLength > 2000) {
+            throw new InvalidArgumentException('Description must be 2000 characters or fewer.');
         }
         if (!$this->isHttpsUrl($source)) {
             throw new InvalidArgumentException('The serverless world JSON URL must use HTTPS.');
         }
         if ($image !== '' && !$this->isHttpsUrl($image)) {
-            throw new InvalidArgumentException('Thumbnail URL must use HTTPS.');
-        }
-        if ($publicVisible && $image === '') {
-            throw new InvalidArgumentException('A thumbnail is required when the place is publicly visible.');
+            throw new InvalidArgumentException('Image URL must use HTTPS.');
         }
 
         return [
             'name' => $name,
             'image' => $image,
             'description' => $description,
-            'publicVisible' => $publicVisible,
             'serverlessJsonURL' => $source,
             'path' => $this->normalizePath($path),
         ];
     }
 
-    private function normalizePath(string $path): ?string
+    private function normalizePath(string $path): string
     {
-        if ($path === '') {
-            return null;
-        }
         if (!preg_match('/\A\/([^\/]+)\/([^\/]+)\z/D', $path, $matches)) {
             throw new InvalidArgumentException('Path must use /x,y,z/x,y,z,w format.');
         }
