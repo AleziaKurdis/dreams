@@ -45,18 +45,56 @@ function requestPath(): string
     return is_string($path) && $path !== '' ? rtrim($path, '/') ?: '/' : '/';
 }
 
-function placenameForm(array $record, string $action, string $csrfToken, string $buttonLabel): string
+function placenameForm(array $record, string $action, string $csrfToken, string $buttonLabel, bool $isCreate): string
 {
-    $content = '<section class="card manager-card"><p class="eyebrow">PLACES</p><h1>' . h($buttonLabel === 'Create place' ? 'Add a serverless place' : 'Edit place') . '</h1>';
+    $title = $isCreate ? 'Create a serverless place' : 'Edit place';
+    $content = '<section class="card manager-card"><p class="eyebrow">PLACES</p><h1>' . h($title) . '</h1>';
     $content .= '<p class="intro">Describe your place and choose where visitors will arrive.</p>';
-    $content .= '<form method="post" action="' . h($action) . '">' . csrfField($csrfToken);
-    $content .= '<label>Place name<input name="name" maxlength="80" required value="' . h((string)($record['name'] ?? '')) . '"></label>';
-    $content .= '<label>Description<textarea name="description" maxlength="2000" rows="4">' . h((string)($record['description'] ?? '')) . '</textarea></label>';
-    $content .= '<label>Thumbnail image URL (HTTPS)<input type="url" name="image" placeholder="https://example.com/image.jpg" value="' . h((string)($record['image'] ?? '')) . '"></label>';
-    $content .= '<label>Serverless world JSON URL (HTTPS)<input type="url" name="serverlessJsonURL" required placeholder="https://example.com/world.json" value="' . h((string)($record['serverlessJsonURL'] ?? '')) . '"></label>';
-    $content .= '<label>Landing path<input name="path" required placeholder="/230,345,344/0,1,0,0" value="' . h((string)($record['path'] ?? '/0,0,0/0,0,0,1')) . '"></label>';
+    $content .= '<form method="post" action="' . h($action) . '" class="placename-form">' . csrfField($csrfToken);
+    if ($isCreate) {
+        $content .= '<label>Place Name <span class="required-indicator">*</span><input id="place-name" name="name" maxlength="80" required autocomplete="off" data-availability-url="/placenames/name-availability" value="' . h((string)($record['name'] ?? '')) . '"><span id="place-name-feedback" class="field-feedback" aria-live="polite"></span></label>';
+    } else {
+        $content .= '<label>Place Name<input value="' . h((string)($record['name'] ?? '')) . '" disabled><span class="field-help">Place names cannot be changed after creation. You can delete this place if needed.</span></label>';
+    }
+    $content .= '<label>Description <span class="optional-indicator">(optional)</span><textarea name="description" maxlength="1024" rows="4">' . h((string)($record['description'] ?? '')) . '</textarea><span class="field-help">Maximum 1024 characters.</span></label>';
+    $isPublic = !array_key_exists('publicVisible', $record) || (bool)$record['publicVisible'];
+    $content .= '<input type="hidden" name="publicVisible" value="0"><label class="checkbox-label"><input id="public-visible" type="checkbox" name="publicVisible" value="1"' . ($isPublic ? ' checked' : '') . '> Visible publicly in Dreams application</label>';
+    $content .= '<label>Thumbnail (HTTPS) <span class="optional-indicator">(optional)</span><input id="place-thumbnail" type="url" name="image" placeholder="https://example.com/image.jpg" value="' . h((string)($record['image'] ?? '')) . '"><span class="field-help">A thumbnail is required when this place is publicly visible.</span></label>';
+    $content .= '<label>Serverless world JSON URL (HTTPS) <span class="required-indicator">*</span><input type="url" name="serverlessJsonURL" required placeholder="https://example.com/world.json" value="' . h((string)($record['serverlessJsonURL'] ?? '')) . '"></label>';
+    $content .= '<label>Landing path <span class="optional-indicator">(optional)</span><span class="field-pattern">Pattern: /0,0,0/0,0,0,1</span><input name="path" placeholder="/x,y,z/x,y,z,w" value="' . h((string)($record['path'] ?? '')) . '"><span class="field-help">If left null, Dreams will use the default landing path from the JSON.</span></label>';
     $content .= '<p class="field-help">Position: three coordinates from -16000 to 16000. Orientation: four quaternion values. The quaternion is normalized when saved.</p>';
-    $content .= '<div class="form-actions"><button type="submit">' . h($buttonLabel) . '</button><a class="text-link" href="/placenames">Cancel</a></div></form></section>';
+    $content .= '<div class="form-actions"><button type="submit">' . h($buttonLabel) . '</button><a class="text-link" href="/">Cancel</a></div></form></section>';
+    if ($isCreate) {
+        $content .= '<script>
+(function () {
+ const input=document.getElementById("place-name"), feedback=document.getElementById("place-name-feedback");
+ if(!input||!feedback)return;
+ let timer=null, controller=null, available=null;
+ input.addEventListener("input",function(){
+  clearTimeout(timer); if(controller)controller.abort(); available=null;
+  input.classList.remove("field-invalid","field-valid"); feedback.textContent="";
+  const value=input.value.trim(); if(!value)return;
+  timer=setTimeout(async function(){
+   controller=new AbortController();
+   try{
+    const response=await fetch(input.dataset.availabilityUrl+"?name="+encodeURIComponent(value),{headers:{"Accept":"application/json"},signal:controller.signal});
+    const result=await response.json(); if(input.value.trim()!==value)return;
+    available=result.available===true; input.classList.toggle("field-invalid",!available); input.classList.toggle("field-valid",available);
+    feedback.textContent=available?"This name is available.":"This name is already in use.";
+    feedback.classList.toggle("feedback-error",!available); feedback.classList.toggle("feedback-success",available);
+   }catch(error){if(error.name!=="AbortError"){available=null;feedback.textContent="Availability could not be checked; the name will be validated when saved.";}}
+  },250);
+ });
+ input.form.addEventListener("submit",function(event){if(available===false){event.preventDefault();input.focus();}});
+})();
+(function(){
+ const visibility=document.getElementById("public-visible"), thumbnail=document.getElementById("place-thumbnail");
+ if(!visibility||!thumbnail)return;
+ const update=function(){thumbnail.required=visibility.checked;};
+ visibility.addEventListener("change",update); update();
+})();
+</script>';
+    }
     return $content;
 }
 
@@ -155,6 +193,22 @@ if ($path === '/login') {
     renderPage('Log in', $content);
 }
 
+if ($user !== null && $path === '/placenames/name-availability') {
+    if ($method !== 'GET') {
+        http_response_code(405);
+        header('Allow: GET');
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['available' => false]);
+        exit;
+    }
+    $name = trim((string)($_GET['name'] ?? ''));
+    $available = $name !== '' && $placenames->isNameAvailable($name);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode(['available' => $available], JSON_THROW_ON_ERROR);
+    exit;
+}
+
 if ($user !== null && $path === '/placenames') {
     redirectTo('/');
 }
@@ -183,7 +237,7 @@ if ($user !== null && $path === '/placenames/new') {
     if (isset($error)) {
         $content .= '<p class="error">' . h($error) . '</p>';
     }
-    $content .= placenameForm($_POST, '/placenames/new', $session->csrfToken(), 'Create placename');
+    $content .= placenameForm($_POST, '/placenames/new', $session->csrfToken(), 'Create place', true);
     renderPage('Add a serverless place', $content);
 }
 
@@ -216,7 +270,7 @@ if ($user !== null && preg_match('#\A/placenames/([1-9][0-9]*)/edit\z#D', $path,
         renderPage('Method not allowed', '<section class="card"><h1>Method not allowed</h1></section>');
     }
     $content = isset($error) ? '<p class="error">' . h($error) . '</p>' : '';
-    $content .= placenameForm($record, '/placenames/' . $id . '/edit', $session->csrfToken(), 'Save changes');
+    $content .= placenameForm($record, '/placenames/' . $id . '/edit', $session->csrfToken(), 'Save changes', false);
     renderPage('Edit place', $content);
 }
 
