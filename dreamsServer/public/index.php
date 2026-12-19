@@ -254,7 +254,7 @@ if ($user !== null) {
     $content .= '<form method="post" action="/logout">' . csrfField($session->csrfToken()) . '<button class="secondary" type="submit">Log out</button></form></section>';
     $content .= '<details class="dashboard-section account-section"><summary>Account</summary>';
     $content .= '<div class="section-body"><p><strong>' . h($user['displayName']) . '</strong></p><p class="muted">Account settings will be available here.</p></div></details>';
-    $content .= '<details class="dashboard-section places-section" open><summary><span>Places</span><span class="section-count">' . count($records) . '</span></summary>';
+    $content .= '<details class="dashboard-section places-section" open><summary><span>Serverless places</span><span class="section-count">' . count($records) . '</span></summary>';
     $content .= '<div class="section-body"><div class="places-toolbar"><p class="intro">Manage your serverless places.</p><a class="button" href="/placenames/new">Add a serverless place</a></div>';
     if (isset($_GET['saved'])) {
         $content .= '<p class="notice">Your place was saved.</p>';
@@ -281,8 +281,8 @@ if ($user !== null) {
     $content .= '</div></details>';
 
 } else {
-    $content = '<section class="hero"><p class="eyebrow">EXPLORE BEYOND THE ORDINARY</p><h1>Every world has a story.<br>Find yours.</h1>';
-    $content .= '<p class="intro">Dreams is a directory for discovering and sharing serverless worlds in Overte.</p>';
+    $content = '<section class="hero"><p class="eyebrow">EXPLORE BEYOND THE ORDINARY</p><h1>Your serverless worlds are like dreams.<br>Make them navigable.</h1>';
+    $content .= '<p class="intro">Dreams is a serverless worlds discovery and navigation system for Overte.</p>';
     $content .= '<div class="actions"><a class="button" href="/register">Create account</a><a class="text-link" href="/login">Log in</a></div></section>';
 }
 renderPage('Home', $content);
