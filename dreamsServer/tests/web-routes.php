@@ -19,7 +19,11 @@ $checks = [
     'placename deletion uses POST' => is_string($index) && str_contains($index, '/delete') && str_contains($index, "header('Allow: POST')"),
     'bootstrap initializes placename repository' => is_string($bootstrap) && str_contains($bootstrap, 'new PlacenameRepository'),
     'repository validates canonical paths' => is_string($repository) && str_contains($repository, 'normalizePath') && str_contains($repository, '16000'),
-    'stylesheet exists' => is_string($css) && strlen($css) > 100,
+    'authenticated home is the Places dashboard' => is_string($index) && str_contains($index, "listByAuthor((int)\$user['id'])") && str_contains($index, 'class="places-section" open'),
+    'Account section is collapsed by default' => is_string($index) && str_contains($index, 'class="dashboard-section account-section"><summary>Account</summary>'),
+    'Places section offers serverless place creation' => is_string($index) && str_contains($index, 'Add a serverless place'),
+    'empty Places state has no first-Dream prompt' => is_string($index) && str_contains($index, 'No places have been added yet.') && !str_contains($index, 'Add your first Dream'),
+    'stylesheet provides 200px brand and dashboard layout' => is_string($css) && str_contains($css, 'width: 200px;') && str_contains($css, '.dashboard-section'),
 ];
 
 foreach ($checks as $label => $passed) {
