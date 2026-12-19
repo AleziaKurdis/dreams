@@ -193,3 +193,21 @@ form button { margin-top: 5px; }
 .button.secondary-button:hover {
     background: #30271f;
 }
+
+/* Place editor checkbox alignment and secondary Cancel action */
+.placename-form .checkbox-label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+}
+.placename-form .checkbox-label input[type="checkbox"] {
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+    vertical-align: middle;
+}
+.placename-form .checkbox-label span {
+    display: inline-block;
+}

@@ -67,6 +67,12 @@ final class PlacenameRepository
         return null;
     }
 
+    public function isNameAvailable(string $name): bool
+    {
+        $name = trim($name);
+        return $name !== '' && $this->findByName($name) === null;
+    }
+
     public function listByAuthor(int $authorId): array
     {
         return array_values(array_filter(
