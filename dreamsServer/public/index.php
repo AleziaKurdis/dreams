@@ -91,7 +91,7 @@ function placenameForm(array $record, string $action, string $csrfToken, string 
   if(!/^[A-Za-z0-9._~-]+$/.test(value)){
    available=false;
    input.classList.add("field-invalid");
-   feedback.textContent="Use only letters (A-Z, a-z), numbers (0-9), hyphen (-), underscore (_), tilde (~), and period (.).";
+   feedback.textContent="Accepted characters: A-Z a-z 0-9 - _ ~ . (no space)";
    feedback.classList.add("feedback-error");
    return;
   }

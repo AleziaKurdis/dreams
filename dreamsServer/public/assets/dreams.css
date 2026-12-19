@@ -211,3 +211,8 @@ form button { margin-top: 5px; }
 .placename-form .checkbox-label span {
     display: inline-block;
 }
+
+/* Existing placename feedback: warm amber, distinct from error red */
+.placename-form .feedback-error {
+    color: #e6a04b;
+}
