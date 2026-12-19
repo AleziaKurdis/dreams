@@ -29,7 +29,8 @@ final class UserRepository
         $password = (string)($input['password'] ?? '');
         $displayName = trim((string)($input['displayName'] ?? ''));
 
-        if ($displayName === '' || mb_strlen($displayName) > 80) {
+        $displayNameLength = preg_match_all('/./us', $displayName);
+        if ($displayName === '' || $displayNameLength === false || $displayNameLength > 80) {
             throw new InvalidArgumentException('Display name is required and must be 80 characters or fewer.');
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254) {
