@@ -125,6 +125,21 @@ final class UserRepository
         return $updated;
     }
 
+    /**
+     * Return public profile fields for every account, keyed by user ID.
+     * Private account data such as email addresses and password hashes are
+     * deliberately excluded.
+     */
+    public function publicProfilesById(): array
+    {
+        $profiles = [];
+        foreach ($this->store->readArray(self::FILE) as $user) {
+            $profile = $this->publicProfile($user);
+            $profiles[$profile['id']] = $profile;
+        }
+        return $profiles;
+    }
+
     public function findById(int $id): ?array
     {
         foreach ($this->store->readArray(self::FILE) as $user) {

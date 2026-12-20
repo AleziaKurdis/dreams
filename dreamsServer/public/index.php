@@ -140,10 +140,7 @@ if ($path === '/api/v1/dreams') {
         $scheme = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off') ? 'https' : 'http';
         $baseUrl = $scheme . '://' . strtolower($host);
 
-        $allUsers = [];
-        foreach ($users->listAll() as $account) {
-            $allUsers[(int)($account['id'] ?? 0)] = $account;
-        }
+        $allUsers = $users->publicProfilesById();
 
         $dreams = [];
         foreach ($placenames->listAll() as $place) {
