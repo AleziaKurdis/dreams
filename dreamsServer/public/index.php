@@ -462,9 +462,7 @@ if ($path !== '/') {
         }
 
         $place = $placenames->findByName($navigationRequest['name']);
-        $isPublic = $place !== null
-            && (!array_key_exists('publicVisible', $place) || (bool)$place['publicVisible']);
-        if (!$isPublic) {
+        if ($place === null) {
             http_response_code(404);
             header('Content-Type: text/plain; charset=utf-8');
             echo 'Dream not found.';
