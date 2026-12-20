@@ -117,6 +117,8 @@ function placenameForm(array $record, string $action, string $csrfToken, string 
 }
 
 $path = requestPath();
+$rawRequestPath = parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+$rawRequestPath = is_string($rawRequestPath) ? $rawRequestPath : '/';
 $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
 $user = $session->currentUser();
 
@@ -434,6 +436,60 @@ if ($user !== null && $path === '/account/edit') {
     $content .= '<label><span class="field-label">Email</span><input type="email" name="email" maxlength="254" required autocomplete="email" value="' . h((string)($account['email'] ?? '')) . '"></label>';
     $content .= '<div class="form-actions"><button type="submit">Save changes</button><a class="button secondary-button" href="/">Cancel</a></div></form></section>';
     renderPage('Edit account', $content);
+}
+
+// Dream URLs are handled after all application routes so reserved application paths win.
+if ($path !== '/') {
+    try {
+        $navigationRequest = \Dreams\Navigation\NavigationProvider::parseRequestPath(
+            $rawRequestPath,
+            static fn (string $destination): string => $placenames->normalizeNavigationPath($destination)
+        );
+    } catch (InvalidArgumentException|RuntimeException $exception) {
+        http_response_code(400);
+        header('Content-Type: text/plain; charset=utf-8');
+        echo 'Invalid Dream address.';
+        exit;
+    }
+
+    if ($navigationRequest !== null) {
+        if ($method !== 'GET') {
+            http_response_code(405);
+            header('Allow: GET');
+            header('Content-Type: text/plain; charset=utf-8');
+            echo 'Method not allowed.';
+            exit;
+        }
+
+        $place = $placenames->findByName($navigationRequest['name']);
+        $isPublic = $place !== null
+            && (!array_key_exists('publicVisible', $place) || (bool)$place['publicVisible']);
+        if (!$isPublic) {
+            http_response_code(404);
+            header('Content-Type: text/plain; charset=utf-8');
+            echo 'Dream not found.';
+            exit;
+        }
+
+        try {
+            $destination = $navigationRequest['destination'] ?? ($place['path'] ?? null);
+            $responseJson = \Dreams\Navigation\NavigationProvider::provide(
+                (string)$place['serverlessJsonURL'],
+                is_string($destination) && $destination !== '' ? $destination : null
+            );
+            header('Content-Type: application/json; charset=utf-8');
+            header('X-Content-Type-Options: nosniff');
+            header('Cache-Control: no-store');
+            echo $responseJson;
+        } catch (Throwable $exception) {
+            error_log('Dream navigation failed: ' . $exception->getMessage());
+            http_response_code(502);
+            header('Content-Type: text/plain; charset=utf-8');
+            header('Cache-Control: no-store');
+            echo 'Unable to load this Dream right now.';
+        }
+        exit;
+    }
 }
 
 if ($path !== '/') {

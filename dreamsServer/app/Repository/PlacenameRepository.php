@@ -70,7 +70,10 @@ final class PlacenameRepository
     public function isNameAvailable(string $name): bool
     {
         $name = trim($name);
-        return $name !== '' && $this->findByName($name) === null;
+        $reservedNames = ['api', 'register', 'login', 'logout', 'placenames', 'account', 'assets', 'public', 'application'];
+        return $name !== ''
+            && !in_array(strtolower($name), $reservedNames, true)
+            && $this->findByName($name) === null;
     }
 
     public function listAll(): array
@@ -174,6 +177,10 @@ final class PlacenameRepository
             if (preg_match('/\\A[A-Za-z0-9._~-]+\\z/D', $name) !== 1) {
                 throw new InvalidArgumentException('Placename may contain only letters, numbers, hyphens, underscores, tildes, and periods.');
             }
+            $reservedNames = ['api', 'register', 'login', 'logout', 'placenames', 'account', 'assets', 'public', 'application'];
+            if (in_array(strtolower($name), $reservedNames, true)) {
+                throw new InvalidArgumentException('That placename is reserved by Dreams.');
+            }
         }
         if ($descriptionLength === false || $descriptionLength > 2000) {
             throw new InvalidArgumentException('Description must be 2000 characters or fewer.');
@@ -193,6 +200,15 @@ final class PlacenameRepository
             'path' => $this->normalizePath($path),
             'publicVisible' => $publicVisible,
         ];
+    }
+
+    public function normalizeNavigationPath(string $path): string
+    {
+        $normalized = $this->normalizePath($path);
+        if ($normalized === null) {
+            throw new InvalidArgumentException('A navigation path is required.');
+        }
+        return $normalized;
     }
 
     private function normalizePath(string $path): ?string

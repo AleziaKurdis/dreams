@@ -7,8 +7,14 @@ $index = file_get_contents($root . '/public/index.php');
 $bootstrap = file_get_contents($root . '/app/bootstrap.php');
 $css = file_get_contents($root . '/public/assets/dreams.css');
 $repository = file_get_contents($root . '/app/Repository/PlacenameRepository.php');
+$navigation = file_get_contents($root . '/app/Navigation/NavigationProvider.php');
 
 $checks = [
+    'navigation provider is loaded by bootstrap' => is_string($bootstrap) && str_contains($bootstrap, "Navigation/NavigationProvider.php"),
+    'Dream URLs are routed after application routes' => is_string($index) && str_contains($index, 'NavigationProvider::parseRequestPath') && strpos($index, 'NavigationProvider::parseRequestPath') > strpos($index, "if (\$user !== null && \$path === '/account/edit')"),
+    'navigation provider validates source HTTPS URLs and pins validated DNS' => is_string($navigation) && str_contains($navigation, 'CURLOPT_RESOLVE') && str_contains($navigation, 'CURLOPT_SSL_VERIFYPEER') && str_contains($navigation, 'CURLOPT_FOLLOWLOCATION => false') && str_contains($navigation, 'MAX_RESPONSE_BYTES'),
+    'navigation provider only overrides Paths slash landing string' => is_string($navigation) && str_contains($navigation, "array_key_exists('/', \$document['Paths'])") && str_contains($navigation, "\$document['Paths']['/'] = \$destination"),
+    'navigation is public-only and returns JSON' => is_string($index) && str_contains($index, "!\$isPublic") && str_contains($index, "header('Content-Type: application/json; charset=utf-8')") && str_contains($index, 'NavigationProvider::provide'),
     'front controller exists' => is_string($index) && str_contains($index, "require dirname(__DIR__) . '/app/bootstrap.php'"),
     'public Dreams API is GET-only and returns JSON' => is_string($index) && str_contains($index, "if (\$path === '/api/v1/dreams')") && str_contains($index, "header('Allow: GET')") && str_contains($index, 'Content-Type: application/json; charset=utf-8'),
     'public Dreams API filters private places and maps public fields' => is_string($index) && str_contains($index, "!\$isPublic") && str_contains($index, "'thumbnailUrl'") && str_contains($index, "'authorImageUrl'") && str_contains($index, "'dreamUrl'"),
@@ -26,6 +32,7 @@ $checks = [
     'edit updates preserve stored place name without validating submitted name' => is_string($repository) && str_contains($repository, "validatedFields(\$input, (string)(\$existing['name'] ?? ''), false)"),
     'place-name character guidance uses concise wording' => is_string($index) && str_contains($index, 'Accepted characters: A-Z a-z 0-9 - _ ~ . (no space)'),
     'existing place-name feedback uses warm amber styling' => is_string($css) && str_contains($css, 'color: #e6a04b;'),
+    'reserved application placenames are rejected and unavailable' => is_string($repository) && str_contains($repository, "'application'") && str_contains($repository, 'That placename is reserved by Dreams.'),
     'place-name field documents and enforces URL-safe characters' => is_string($index) && str_contains($index, 'A-Za-z0-9._~-') && is_string($repository) && str_contains($repository, 'A-Za-z0-9._~-'),
     'empty landing path is accepted as null' => is_string($repository) && str_contains($repository, "if (\$path === '')") && str_contains($repository, 'private function normalizePath(string $path): ?string'),
     'repository provides live place-name availability check' => is_string($repository) && str_contains($repository, 'public function isNameAvailable(string $name): bool'),

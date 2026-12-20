@@ -55,6 +55,9 @@ website. Run them from the project directory:
 ```sh
 php tests/storage.php
 php tests/web-session.php
+php tests/navigation.php
+php tests/placenames.php
+php tests/web-routes.php
 ```
 
 If the host's default CLI PHP is older than 8.2, use the provider's PHP 8.2
