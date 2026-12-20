@@ -441,7 +441,7 @@ if ($user !== null && $path === '/account/edit') {
 // Dream URLs are handled after all application routes so reserved application paths win.
 if ($path !== '/') {
     try {
-        $navigationRequest = \\Dreams\\Navigation\\NavigationProvider::parseRequestPath(
+        $navigationRequest = \Dreams\Navigation\NavigationProvider::parseRequestPath(
             $rawRequestPath,
             static fn (string $destination): string => $placenames->normalizeNavigationPath($destination)
         );
@@ -473,7 +473,7 @@ if ($path !== '/') {
 
         try {
             $destination = $navigationRequest['destination'] ?? ($place['path'] ?? null);
-            $responseJson = \\Dreams\\Navigation\\NavigationProvider::provide(
+            $responseJson = \Dreams\Navigation\NavigationProvider::provide(
                 (string)$place['serverlessJsonURL'],
                 is_string($destination) && $destination !== '' ? $destination : null
             );
