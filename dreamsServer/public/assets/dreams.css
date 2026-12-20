@@ -252,3 +252,18 @@ form button { margin-top: 5px; }
  .thumbnail-preview { width:72px; height:64px; flex-basis:72px; }
  .dream-actions .edit-button { margin-right: 2px; }
 }
+
+/* Account information summary and editor */
+.account-summary { display:flex; align-items:center; gap:12px; padding:16px 0 2px; min-width:0; }
+.account-avatar { display:block; flex:0 0 32px; width:32px; height:32px; border-radius:50%; object-fit:cover; background:#33291f; }
+.account-avatar-placeholder { display:grid; place-items:center; color:var(--gold); font-size:1rem; }
+.account-identity { display:flex; flex-direction:column; min-width:0; line-height:1.35; }
+.account-identity .muted { font-size:.78rem; }
+.account-email { color:var(--muted); overflow-wrap:anywhere; flex:1; }
+.account-summary .edit-button { padding:7px 12px; background:#39332d; color:var(--text); border:1px solid #51483f; font-size:.85rem; white-space:nowrap; }
+.account-form .field-help { margin:0; }
+@media (max-width:700px) {
+ .account-summary { flex-wrap:wrap; }
+ .account-email { flex-basis:calc(100% - 48px); margin-left:44px; }
+ .account-summary .edit-button { margin-left:auto; }
+}
