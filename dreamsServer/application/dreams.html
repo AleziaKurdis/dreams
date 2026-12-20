@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<!--
+    dreams.html
+
+    Created by Alezia Kurdis, December 20th 2026.
+    Copyright 2026 Overte e.V.
+
+    UI for the Dreams (Serverless Worlds Wayfinder) discovery application for Overte.
+
+    Distributed under the Apache License, Version 2.0.
+    See the accompanying file LICENSE or http://www.apache.org/licenses/LICENSE-2.0.html
+-->
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <link rel="stylesheet" href="fonts.css">
+        <link rel="stylesheet" href="dreams.css">
+    </head>
+    <body>
+        <div id="header">
+            <img id="brand" src="assets/dreams_brand.png">
+        </div>
+        <div id="toolbar">
+            <table id='navigationBarContainer'>
+                <tr valign = 'middle'>
+                    <td width = '100%'>
+                        <table id='searchTableExternal'>
+                            <tr>
+                                <td width='90%'>
+                                    <div id='searchFrame'>
+                                        <table id='searchTable'>
+                                            <tr>
+                                                <td width='90%' align='right'><input id='search' placeholder= 'Search' type = 'text' onkeyup = 'filterSearch();'></td>
+                                                <td width='10%'><a href="javascript:void(0)" id='clearBtn' onClick = 'clearSearch();'>&times;</a></td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div id='list_content'><br>&nbsp;&nbsp;Loading...</div>
+        <div id='listInfo'></div>
+        <input type = 'text' readonly id='currentLocation'>
+        <div id="placeDetail" class="overlay">
+          <a href="javascript:void(0)" class="closebtn" onclick="closeDetail();">&times;</a>
+          <div class="overlay-content">
+                <div id="placeDetail-image" onclick="closeDetail();" draggable="false"></div>
+                <div id="placeDetail-placeName"></div>
+                <table width='100%'>
+                    <tr valign='top'>
+                        <td width='68%'>
+                            <div id="placeDetail-managers"></div>
+                            <div id="placeDetail-description"></div></td>
+                        <td width='3%'>&nbsp;</td>
+                        <td id="" width='29%'>
+                            
+                            <div id="placeDetail-visitBtn-container"></div>
+                            <div id="placeDetail-rezPortalBtn-container"></div>
+                            <div id="placeDetail-copyPlaceURLBtn-container"></div>
+                            <div id="placeDetail-maturity"></div>
+                            <div id="placeDetail-placedata">
+                                DOMAIN:
+                                <div id="placeDetail-domain"></div>
+                                <br><br>USERS:<br>
+                                <div id="placeDetail-users"></div>
+                                <br><br>
+                                <div id="placeDetail-capacity"></div>
+                                <br><br>
+                                REGION:
+                                <div id="placeDetail-metaverse"></div>
+                                <div id="placeDetail-region"></div>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+          </div>
+        </div>
+        <div style="text-align: right; width:100%;">
+            <button id="uninstall" onClick = "uninstall();">Uninstall this app</button>
+        </div>
+        
+        <script>
+            const channel = "ak.application.dreams";
+            const NUMBER_OF_RECORDS_PER_LOAD = 20;
+            let loadRecordsUpTo = NUMBER_OF_RECORDS_PER_LOAD;
+
+            function filterSearch() {
+                document.getElementById("clearBtn").style.display = "block";
+                loadRecordsUpTo = NUMBER_OF_RECORDS_PER_LOAD;
+                generateContent();
+            }
+            
+            function clearSearch() {
+                document.getElementById("search").value = "";
+                document.getElementById("clearBtn").style.display = "none";
+                loadRecordsUpTo = NUMBER_OF_RECORDS_PER_LOAD;
+                generateContent();
+            }
+            
+            function generateContent() {
+                let searchedText = document.getElementById("search").value;
+/*
+                for (var i = 0; i < placeRecords.length; i++) {
+                    if (counter === loadRecordsUpTo) {
+                        //Display Load More button
+                        formatedList = formatedList + "<div id='loadMore'><button id='loadMoreBtn' onClick='loadMore();'>LOAD MORE...</button></div>";
+                        break;
+                    }
+
+                    if (searchedText !== "") {
+                        displaySearchFieldsFilter();
+                        document.getElementById("searchFiltersBar").style.display = "inline-block";
+                    } else {
+                        document.getElementById("searchFiltersBar").style.display = "none";
+                    }
+
+                    var lowerCasePlaceName = placeRecords[i].name.toLowerCase();
+                    var lowerCasePlaceDescription = placeRecords[i].description.toLowerCase();
+                    var lowerCasePlaceManagers = placeRecords[i].managers.toLowerCase();
+                    var lowerCasePlaceTags = placeRecords[i].tags.toLowerCase();
+                    if ((localFilter && placeRecords[i].metaverseRegion === "local") || 
+                        (federationFilter && placeRecords[i].metaverseRegion === "federation") || 
+                        (externalFilter && placeRecords[i].metaverseRegion === "external")) {
+                        if ((lifeOnlyFilter && placeRecords[i].accessStatus !== "NOBODY") || !lifeOnlyFilter) { 
+                            if ( maturityFilter.indexOf(placeRecords[i].maturity) !== -1){
+                                if ((lowerCasePlaceName.indexOf(searchedText.toLowerCase()) !== -1 && seachedFieldsFilter.indexOf("name") !== -1) ||
+                                    (lowerCasePlaceDescription.indexOf(searchedText.toLowerCase()) !== -1 && seachedFieldsFilter.indexOf("description") !== -1) ||
+                                    (lowerCasePlaceManagers.indexOf(searchedText.toLowerCase()) !== -1 && seachedFieldsFilter.indexOf("owners") !== -1) ||
+                                    (lowerCasePlaceTags.indexOf(searchedText.toLowerCase()) !== -1 && seachedFieldsFilter.indexOf("tags") !== -1) ) { 
+                                    
+                                    if (currentListFormat === "DOMAINS" && currentDomain !== placeRecords[i].domain) {
+
+                                        var capacity = "?";
+                                        if (placeRecords[i].capacity !== 0) {
+                                            capacity = placeRecords[i].capacity;
+                                        }
+
+                                        //display Domain section
+                                        formatedList = formatedList + "<div id='domainEntry' class='domainEntry'>";
+                                        formatedList = formatedList + "<table class='domainTable'>";
+                                        formatedList = formatedList + "<tr>";
+                                        formatedList = formatedList + "<td width='5%'>&nbsp;</td>";
+                                        formatedList = formatedList + "<td width='70%' valign='top' class='domainTitle'>" + placeRecords[i].domain + "</td>";
+                                        formatedList = formatedList + "<td width='25%' align='right' valign='top'><font class='domain-nbrUser " + placeRecords[i].domainAccessStatus + "'><font class='domain-nbrUser_small'>USERS:</font> " + placeRecords[i].current_attendance + "</font>";
+                                        formatedList = formatedList + "<font class='domain-capacity'><br>CAPACITY: " + capacity + "</font></td>";
+                                        formatedList = formatedList + "</tr>";
+                                        formatedList = formatedList + "</table>";
+                                        formatedList = formatedList + "</div>";
+
+                                        currentDomain = placeRecords[i].domain;
+                                    }
+
+                                    var moreStyle = "";
+                                    if (placeRecords[i].category === "A") {
+                                        moreStyle = " style='background-image: url(" + placeRecords[i].thumbnail + "); background-repeat: no-repeat; background-position: 50% 50%; background-size: cover;'";
+                                    } else if (placeRecords[i].category === "Z") {
+                                        moreStyle = " style='background-color: #364a6e;'";
+                                    }
+                                    
+                                    var maxCharNumber = 55;
+                                    if (currentListFormat === "PLACES" && placeRecords[i].category === "A") {
+                                        maxCharNumber = 110;
+                                    }
+                                    if (currentListFormat === "PLACES" && i === 0) {
+                                        maxCharNumber = 180;
+                                    }
+                                    var shortenedDescription = placeRecords[i].description.substr(0, maxCharNumber);
+                                    if (shortenedDescription.slice(-1) !== ".") {
+                                        shortenedDescription = shortenedDescription + "...";
+                                    }
+
+                                    var placeUrl = "hifi://" + placeRecords[i].name;
+                                    if (placeRecords[i].metaverseRegion !== "local") {
+                                        placeUrl = "hifi://" + placeRecords[i].address;
+                                    }
+                                    if (placeRecords[i].name === "tutorial") {
+                                        placeUrl = "file:///~/serverless/tutorial.json";
+                                    }
+
+                                    var promotedblur = "";
+                                    var promoted = "";
+                                    var placeTitlePromoted = "";
+                                    var prompotionDescHeight = "";
+                                    if (currentListFormat === "PLACES" && placeRecords[i].category === "A") {
+                                        promoted = " placeEntryMediumSize";
+                                        promotedblur = " promotedblur";
+                                        prompotionDescHeight = " style='height: 60px; '";
+                                    }
+                                    if (currentListFormat === "PLACES" && i === 0) {
+                                        promotedblur = " promotedblur";
+                                        promoted = " placeEntryLargeSize";
+                                        placeTitlePromoted = " placeTitlePromoted";
+                                        prompotionDescHeight = " style='height: 175px; '";
+                                    }
+                                    //Add the place to the list
+
+                                    formatedList = formatedList + "<div class = 'placeEntry" + promoted + "' id='place-" + placeRecords[i].id + "'" + moreStyle + "><div class = 'blur" + promotedblur + "'>";
+                                    formatedList = formatedList + "<table class='placeTable'>";
+                                    formatedList = formatedList + "    <tr valign = 'top'>";
+                                    formatedList = formatedList + "        <td width='2%'></td>";                                
+                                    formatedList = formatedList + "        <td align='left' width='75%' onclick='teleport(" + '"' + placeRecords[i].id + '"' + ", " + '"' + placeUrl + '"' + "); return false;'><a class= 'placeTitle" + placeTitlePromoted + "' href='javascript:void(0)' onclick='teleport(" + '"' + placeRecords[i].id + '"' + ", " + '"' + placeUrl + '"' + "); return false;'>" + placeRecords[i].name + "</a></td>";
+                                    if (placeRecords[i].category !== "Z") {
+                                        formatedList = formatedList + "        <td align='right' ><span style='padding: 0%; cursor: pointer;' onclick='openDetail(" + '"' + placeRecords[i].id + '"' + ")'><img src='icons/info.png' width='26' height='26' draggable='false'></span></td>";
+                                    }
+                                    formatedList = formatedList + "    </tr>";
+                                    formatedList = formatedList + "</table>";
+                                    if (placeRecords[i].category !== "Z") {
+                                        var indicator = "&#9603;";
+                                        if (placeRecords[i].accessStatus !== "NOBODY" && placeRecords[i].place_attendance > 0) {
+                                            indicator = "" + placeRecords[i].place_attendance;
+                                        }
+                                        formatedList = formatedList + "<table class='placeTable'" + prompotionDescHeight + ">";
+                                        formatedList = formatedList + "    <tr valign = 'bottom'>";
+                                        formatedList = formatedList + "        <td width='2%'></td>";
+                                        formatedList = formatedList + "        <td align='left' width='88%' class='place-entry-description' onclick='teleport(" + '"' + placeRecords[i].id + '"' + ", " + '"' + placeUrl + '"' + "); return false;'>" + shortenedDescription + "</td>";
+                                        formatedList = formatedList + "        <td align='right' class='presenceOfLife-" + placeRecords[i].accessStatus + "'>" + indicator + "</td>";
+                                        formatedList = formatedList + "    </tr>";
+                                        formatedList = formatedList + "</table>";
+                                    }
+                                    formatedList = formatedList + "</div></div>";
+
+                                    counter++;
+                                }
+                            }
+                        }
+                    }
+                }
+                document.getElementById("list_content").innerHTML = formatedList;
+                
+                var placeInfo = " places";
+                if (counter <= 1) {
+                    placeInfo = " place";
+                }
+                document.getElementById("listInfo").innerHTML = counter + placeInfo + " of " + placeRecords.length + ".";
+                */
+            }
+
+            function loadMore() {
+                loadRecordsUpTo = loadRecordsUpTo + NUMBER_OF_RECORDS_PER_LOAD;
+                generateContent();
+            }
+
+
+            
+            //function to get the content of teh dreams api
+            
+            //function to re-generate the place list
+            
+            function openDetail(placeId) {
+                for (var k=0; k < placeList.length; k++) {
+                    if (placeList[k].id === placeId) {
+                        var placeDetail = placeList[k];
+                        break;
+                    }
+                }
+
+                var pictureUrl = "";
+                if (placeDetail.thumbnail === "") {
+                    pictureUrl = "icons/placeholder_" + placeDetail.metaverseRegion + ".jpg";
+                } else {
+                    pictureUrl = placeDetail.thumbnail;
+                }
+                document.getElementById("placeDetail-image").style.backgroundImage = "url(" + pictureUrl + ")";
+                document.getElementById("placeDetail-image").style.backgroundRepeat = "no-repeat"; 
+                document.getElementById("placeDetail-image").style.backgroundPosition = "center center"; 
+                document.getElementById("placeDetail-image").style.backgroundSize = "cover";
+
+                document.getElementById("placeDetail-placeName").innerHTML = placeDetail.name;
+                document.getElementById("placeDetail-managers").innerHTML = "By <br>&nbsp;&nbsp;&nbsp;&nbsp;" + placeDetail.managers;
+                document.getElementById("placeDetail-description").innerHTML = placeDetail.description;
+
+                var placeUrl = "hifi://" + placeDetail.name;
+                if (placeDetail.metaverseRegion !== "local") {
+                    placeUrl = "hifi://" + placeDetail.address;
+                }                
+                document.getElementById("placeDetail-visitBtn-container").innerHTML = "<button id='placeDetail-visitBtn' onclick='teleport(" + '"' + placeDetail.id + '"' + ", " + '"' + placeUrl + '"' + "); return false;'>Visit</button>";
+                document.getElementById("placeDetail-rezPortalBtn-container").innerHTML = "<button id='placeDetail-rezPortalBtn' onclick='rezPortal(" + '"' + placeDetail.name + '"' + ", " + '"' + placeUrl + '"' + ", " + '"' + placeDetail.id + '"' + "); return false;'>Portal</button>";
+                document.getElementById("placeDetail-copyPlaceURLBtn-container").innerHTML = "<button id='placeDetail-copyPlaceURLBtn' onclick='copyPlaceURL(" + '"' + placeUrl + '"' + "); return false;'>Copy URL</button>";
+                document.getElementById("placeDetail-maturity").innerHTML = placeDetail.maturity.toUpperCase();
+                document.getElementById("placeDetail-maturity").className = placeDetail.maturity + "FilterOn placeMaturity";
+                document.getElementById("placeDetail-domain").innerHTML = placeDetail.domain.toUpperCase();
+                var placeAttendance = "" + placeDetail.place_attendance;
+                if (placeDetail.place_attendance === -1) {
+                    placeAttendance = "-";
+                }
+                var userBlock = "<table class='detailUserCount'><tr>";
+                userBlock += "<td class='detailUserCountHeader'>PLACE</td>";
+                userBlock += "<td class='detailUserCountHeader'>DOMAIN</td>";
+                userBlock += "</tr><tr>";
+                userBlock += "<td class='detailUserCount'><font class='" + placeDetail.accessStatus + "'>" + placeAttendance + "</font></td>";
+                userBlock += "<td class='detailUserCount'><font class='" + placeDetail.domainAccessStatus + "'>" + placeDetail.current_attendance + "</font></td>";
+                userBlock += "</tr></table>";
+                document.getElementById("placeDetail-users").innerHTML = userBlock;
+                var capacity = "UNDEFINED";
+                if (placeDetail.capacity !== 0) {
+                    capacity = placeDetail.capacity;
+                }
+                document.getElementById("placeDetail-capacity").innerHTML = "CAPACITY: <b>" + capacity + "</b>";
+                document.getElementById("placeDetail-metaverse").innerHTML = "<font class='region-" + placeDetail.metaverseRegion.toUpperCase() + "'>" + placeDetail.metaverseServer + "</font>";
+                document.getElementById("placeDetail-region").innerHTML = "<font class='region-" + placeDetail.metaverseRegion.toUpperCase() + "'>" + placeDetail.metaverseRegion.toUpperCase() + "</font>";
+
+                document.getElementById("placeDetail").style.transform = "translateX(0%)";
+            }
+
+            function closeDetail() {
+                document.getElementById("placeDetail").style.transform = "translateX(-100%)";
+            }
+
+            function teleport(url) {
+                let messageToSend = {
+                    "channel": channel,
+                    "action": "TELEPORT",
+                    "url": url
+                };
+                EventBridge.emitWebEvent(JSON.stringify(messageToSend));
+            }
+            
+            function copyUrl(url) {
+                let messageToSend = {
+                    "channel": channel,
+                    "action": "COPY_URL",
+                    "url": url
+                };
+                EventBridge.emitWebEvent(JSON.stringify(messageToSend));
+            }
+            
+            function uninstall() {
+                let messageToSend = {
+                    "channel": channel,
+                    "action": "SELF_UNINSTALL"
+                };
+                EventBridge.emitWebEvent(JSON.stringify(messageToSend));
+            }
+            
+            function sleepFor( milliseconds ){
+                var now = new Date().getTime();
+                while(new Date().getTime() < now + milliseconds){ /* do nothing */ } 
+            }
+
+            function escapeStringHTML(text) {
+                // JSON.stringify will handle quotes and backslashes correctly so they won't break onclick.
+                // Extra quotes aren't needed, because JSON.stringify includes those.
+                return escapeHTML(JSON.stringify(text));
+            }
+
+            function escapeHTML(str) {
+                return str
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+
+            function truncateString(str, maxLength) {
+                if (str.length > maxLength) {
+                    return str.slice(0, maxLength - 3) + "...";
+                }
+                return str;
+            }
+
+            EventBridge.scriptEventReceived.connect(function (message) {
+                if (message.channel === channel && message.action === "CURRENT_LOCATION") {
+                    currentLocation = message.data;
+                    displayCurrentLocation();
+                }
+            });
+            
+            function getCurrentLocation() {
+                let messageToSend = {
+                    "channel": channel,
+                    "action": "GET_CURENT_LOCATION"
+                };
+                EventBridge.emitWebEvent(JSON.stringify(messageToSend));
+            }
+            
+            getCurrentLocation();
+        </script>
+    </body>
+</html>
