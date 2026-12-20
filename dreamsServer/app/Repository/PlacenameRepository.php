@@ -70,7 +70,10 @@ final class PlacenameRepository
     public function isNameAvailable(string $name): bool
     {
         $name = trim($name);
-        return $name !== '' && $this->findByName($name) === null;
+        $reservedNames = ['api', 'register', 'login', 'logout', 'placenames', 'account', 'assets', 'public', 'application'];
+        return $name !== ''
+            && !in_array(strtolower($name), $reservedNames, true)
+            && $this->findByName($name) === null;
     }
 
     public function listAll(): array
