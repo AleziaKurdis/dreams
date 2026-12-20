@@ -21,7 +21,7 @@ body {
     min-height: 100vh;
     padding: 0 24px;
     display: grid;
-    grid-template-columns: minmax(200px, 1fr) minmax(0, 760px) minmax(200px, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 900px) minmax(0, 1fr);
     grid-template-rows: auto 1fr auto;
     column-gap: 18px;
 }
@@ -113,7 +113,7 @@ form button { margin-top: 5px; }
 .empty-state h2 { margin: 0 0 8px; }
 .empty-state p { color: var(--muted); margin: 0 auto 22px; max-width: 480px; }
 .dream-list { display: grid; gap: 14px; }
-.dream-item { display: flex; align-items: center; gap: 18px; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.dream-item { display: flex; align-items: center; gap: 18px; padding: 10px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
 .dream-item > img, .dream-placeholder { width: 88px; height: 72px; flex: 0 0 88px; object-fit: cover; border-radius: 8px; background: #33291f; }
 .dream-placeholder { display: grid; place-items: center; color: var(--gold); font-size: 2rem; }
 .dream-details { min-width: 0; flex: 1; }
