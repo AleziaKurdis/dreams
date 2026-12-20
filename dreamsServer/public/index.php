@@ -120,6 +120,65 @@ $path = requestPath();
 $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
 $user = $session->currentUser();
 
+if ($path === '/api/v1/dreams') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: public, max-age=60');
+
+    if ($method !== 'GET') {
+        http_response_code(405);
+        header('Allow: GET');
+        header('Cache-Control: no-store');
+        echo json_encode(['error' => 'Method not allowed.'], JSON_THROW_ON_ERROR);
+        exit;
+    }
+
+    try {
+        $host = (string)($_SERVER['SERVER_NAME'] ?? '');
+        if ($host === '' || preg_match('/\\A(?=.{1,253}\\z)[A-Za-z0-9.-]+\\z/D', $host) !== 1) {
+            throw new RuntimeException('Invalid server host.');
+        }
+        $scheme = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off') ? 'https' : 'http';
+        $baseUrl = $scheme . '://' . strtolower($host);
+
+        $allUsers = [];
+        foreach ($users->listAll() as $account) {
+            $allUsers[(int)($account['id'] ?? 0)] = $account;
+        }
+
+        $dreams = [];
+        foreach ($placenames->listAll() as $place) {
+            $isPublic = !array_key_exists('publicVisible', $place) || (bool)$place['publicVisible'];
+            if (!$isPublic) {
+                continue;
+            }
+
+            $author = $allUsers[(int)($place['authorID'] ?? 0)] ?? null;
+            if ($author === null) {
+                continue;
+            }
+
+            $name = (string)($place['name'] ?? '');
+            $dreams[] = [
+                'name' => $name,
+                'description' => (string)($place['description'] ?? ''),
+                'thumbnailUrl' => (string)($place['image'] ?? ''),
+                'author' => (string)($author['displayName'] ?? ''),
+                'authorImageUrl' => (string)($author['profileImageURL'] ?? ''),
+                'dreamUrl' => $baseUrl . '/' . rawurlencode($name),
+            ];
+        }
+
+        echo json_encode($dreams, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    } catch (Throwable $exception) {
+        error_log('Dreams public API failed: ' . $exception->getMessage());
+        http_response_code(500);
+        header('Cache-Control: no-store');
+        echo json_encode(['error' => 'Unable to retrieve Dreams at this time.'], JSON_THROW_ON_ERROR);
+    }
+    exit;
+}
+
+
 if ($path === '/logout') {
     if ($method !== 'POST') {
         http_response_code(405);
