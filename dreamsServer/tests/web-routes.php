@@ -32,7 +32,12 @@ $checks = [
     'bootstrap initializes placename repository' => is_string($bootstrap) && str_contains($bootstrap, 'new PlacenameRepository'),
     'repository validates canonical paths' => is_string($repository) && str_contains($repository, 'normalizePath') && str_contains($repository, '16000'),
     'authenticated home is the Places dashboard' => is_string($index) && str_contains($index, "listByAuthor((int)\$user['id'])") && str_contains($index, 'class="dashboard-section places-section" open'),
-    'Account section is collapsed by default' => is_string($index) && str_contains($index, 'class="dashboard-section account-section"><summary>Account</summary>'),
+    'Account section is renamed and collapsed by default' => is_string($index) && str_contains($index, 'class="dashboard-section account-section"><summary>Account informations</summary>'),
+    'account summary displays avatar, username, email and Edit action' => is_string($index) && str_contains($index, 'class="account-avatar"') && str_contains($index, 'account-identity') && str_contains($index, 'account-email') && str_contains($index, 'href="/account/edit">Edit</a>'),
+    'account editor route uses CSRF-protected profile update' => is_string($index) && str_contains($index, "if (\$user !== null && \$path === '/account/edit')") && str_contains($index, 'verifyCsrfToken') && str_contains($index, 'updateProfile'),
+    'account editor validates display name, image URL and email' => is_string($index) && str_contains($index, 'maxlength="72"') && str_contains($index, 'square image (1:1 ratio)') && str_contains($index, 'type="email"'),
+    'account avatar is displayed as a 32px round image' => is_string($css) && str_contains($css, 'width:32px; height:32px; border-radius:50%'),
+    'user repository updates profile without changing username or password' => is_string(file_get_contents($root . '/app/Repository/UserRepository.php')) && str_contains(file_get_contents($root . '/app/Repository/UserRepository.php'), 'public function updateProfile')
     'welcome page uses the new Dreams tagline' => is_string($index) && str_contains($index, 'Your serverless worlds are like dreams.<br>Make them navigable.'),
     'welcome page describes Dreams as a discovery and navigation system' => is_string($index) && str_contains($index, 'Dreams is a serverless worlds discovery and navigation system for Overte.'),
     'account dashboard labels the section Serverless places' => is_string($index) && str_contains($index, '<span>Serverless places</span>'),

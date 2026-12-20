@@ -314,6 +314,49 @@ if ($user !== null && preg_match('#\A/placenames/([1-9][0-9]*)/delete\z#D', $pat
     }
 }
 
+if ($user !== null && $path === '/account/edit') {
+    $account = $users->findById((int)$user['id']);
+    if ($account === null) {
+        $session->logout();
+        redirectTo('/');
+    }
+
+    $error = '';
+    if ($method === 'POST') {
+        if (!$session->verifyCsrfToken((string)($_POST['csrf_token'] ?? ''))) {
+            http_response_code(403);
+            renderPage('Request expired', '<section class="card"><h1>Request expired</h1><p>Please return and try again.</p><a href="/">Return to your account</a></section>');
+        }
+        try {
+            $users->updateProfile((int)$user['id'], $_POST);
+            redirectTo('/?accountSaved=1');
+        } catch (InvalidArgumentException $exception) {
+            $error = $exception->getMessage();
+            $account = array_merge($account, $_POST);
+        } catch (Throwable $exception) {
+            error_log('Dreams account update failed: ' . $exception->getMessage());
+            $error = 'We could not update your account right now. Please try again.';
+            $account = array_merge($account, $_POST);
+        }
+    } elseif ($method !== 'GET') {
+        http_response_code(405);
+        header('Allow: GET, POST');
+        renderPage('Method not allowed', '<section class="card"><h1>Method not allowed</h1></section>');
+    }
+
+    $content = '<section class="card manager-card"><p class="eyebrow">YOUR ACCOUNT</p><h1>Edit account informations</h1>';
+    $content .= '<p class="intro">Update your public profile and account email.</p>';
+    if ($error !== '') {
+        $content .= '<p class="error">' . h($error) . '</p>';
+    }
+    $content .= '<form method="post" action="/account/edit" class="account-form">' . csrfField($session->csrfToken());
+    $content .= '<label><span class="field-label">Display name</span><input name="displayName" maxlength="72" required autocomplete="name" value="' . h((string)($account['displayName'] ?? '')) . '"><span class="field-help">Maximum 72 characters.</span></label>';
+    $content .= '<label><span class="field-label">Profile image URL (HTTPS)</span><input type="url" name="profileImageURL" placeholder="https://example.com/profile.jpg" value="' . h((string)($account['profileImageURL'] ?? '')) . '"><span class="field-help">Use a square image (1:1 ratio). Leave empty for no profile image.</span></label>';
+    $content .= '<label><span class="field-label">Email</span><input type="email" name="email" maxlength="254" required autocomplete="email" value="' . h((string)($account['email'] ?? '')) . '"></label>';
+    $content .= '<div class="form-actions"><button type="submit">Save changes</button><a class="button secondary-button" href="/">Cancel</a></div></form></section>';
+    renderPage('Edit account', $content);
+}
+
 if ($path !== '/') {
     if ($user === null && str_starts_with($path, '/placenames')) {
         redirectTo('/login');
@@ -326,8 +369,19 @@ if ($user !== null) {
     $records = $placenames->listByAuthor((int)$user['id']);
     $content = '<section class="dashboard-top"><div><p class="eyebrow">YOUR ACCOUNT</p><h1>Hello, ' . h($user['displayName']) . '.</h1></div>';
     $content .= '<form method="post" action="/logout">' . csrfField($session->csrfToken()) . '<button class="secondary" type="submit">Log out</button></form></section>';
-    $content .= '<details class="dashboard-section account-section"><summary>Account</summary>';
-    $content .= '<div class="section-body"><p><strong>' . h($user['displayName']) . '</strong></p><p class="muted">Account settings will be available here.</p></div></details>';
+    if (isset($_GET['accountSaved'])) {
+        $content .= '<p class="notice">Your account information was saved.</p>';
+    }
+    $content .= '<details class="dashboard-section account-section"><summary>Account informations</summary>';
+    $content .= '<div class="section-body"><div class="account-summary">';
+    if ((string)($user['profileImageURL'] ?? '') !== '') {
+        $content .= '<img class="account-avatar" src="' . h((string)$user['profileImageURL']) . '" alt="" width="32" height="32">';
+    } else {
+        $content .= '<span class="account-avatar account-avatar-placeholder" aria-hidden="true">✦</span>';
+    }
+    $content .= '<div class="account-identity"><strong>' . h((string)$user['displayName']) . '</strong><span class="muted">@' . h((string)($users->findById((int)$user['id'])['username'] ?? '')) . '</span></div>';
+    $content .= '<span class="account-email">' . h((string)($users->findById((int)$user['id'])['email'] ?? '')) . '</span>';
+    $content .= '<a class="button edit-button" href="/account/edit">Edit</a></div></div></details>';
     $content .= '<details class="dashboard-section places-section" open><summary><span>Serverless places</span><span class="section-count">' . count($records) . '</span></summary>';
     $content .= '<div class="section-body"><div class="places-toolbar"><p class="intro">Manage your serverless places.</p><a class="button" href="/placenames/new">Add a serverless place</a></div>';
     if (isset($_GET['saved'])) {
