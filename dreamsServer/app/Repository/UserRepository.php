@@ -140,6 +140,19 @@ final class UserRepository
         return $profiles;
     }
 
+    public function deleteById(int $id): void
+    {
+        $this->store->modifyArray(self::FILE, static function (array $records) use ($id): array {
+            foreach ($records as $index => $record) {
+                if ((int)($record['id'] ?? 0) === $id) {
+                    array_splice($records, $index, 1);
+                    return $records;
+                }
+            }
+            throw new RuntimeException('The account could not be found.');
+        });
+    }
+
     public function findById(int $id): ?array
     {
         foreach ($this->store->readArray(self::FILE) as $user) {
