@@ -216,3 +216,39 @@ form button { margin-top: 5px; }
 .placename-form .feedback-error {
     color: #e6a04b;
 }
+
+
+/* Serverless places list */
+.dream-item { align-items: center; }
+.thumbnail-preview {
+    display: block;
+    flex: 0 0 88px;
+    width: 88px;
+    height: 72px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 8px;
+    background: #33291f;
+}
+.thumbnail-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.thumbnail-preview:focus-visible, .thumbnail-preview:hover { outline: 2px solid var(--gold); outline-offset: 2px; }
+.dream-details h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.place-name { cursor: help; }
+.visibility-tag { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: .68rem; line-height: 1.5; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.visibility-tag.public { background: #263d30; color: #a8e0b9; }
+.visibility-tag.private { background: #3b3324; color: #f3ce83; }
+.dream-details .place-json-url, .dream-details .place-landing { margin: 3px 0 0; font-size: .82rem; color: var(--muted); }
+.place-json-url a { overflow-wrap: anywhere; }
+.dream-actions .edit-button { padding: 7px 12px; background: #39332d; color: var(--text); border: 1px solid #51483f; font-size: .85rem; }
+.dream-actions .edit-button:hover { background: #4a4037; }
+.thumbnail-dialog { width: min(900px, calc(100vw - 32px)); max-width: none; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: #111; color: var(--text); }
+.thumbnail-dialog::backdrop { background: #000c; }
+.thumbnail-dialog-content { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; }
+.thumbnail-dialog-content img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.thumbnail-dialog-close { position: absolute; z-index: 1; top: 10px; right: 10px; width: 38px; height: 38px; padding: 0; border: 1px solid #ffffff55; border-radius: 50%; background: #171717dd; color: white; font-size: 1.5rem; line-height: 1; }
+@media (max-width:700px) {
+ .thumbnail-preview { width:72px; height:64px; flex-basis:72px; }
+ .dream-actions .edit-button { margin-right: 2px; }
+}

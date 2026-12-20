@@ -38,6 +38,11 @@ $checks = [
     'account dashboard labels the section Serverless places' => is_string($index) && str_contains($index, '<span>Serverless places</span>'),
     'Places section offers serverless place creation' => is_string($index) && str_contains($index, 'Add a serverless place'),
     'empty Places state has no first-Dream prompt' => is_string($index) && str_contains($index, 'No places have been added yet.') && !str_contains($index, 'Add your first Dream'),
+    'places list shows public/private visibility and source JSON URL' => is_string($index) && str_contains($index, 'visibility-tag') && str_contains($index, 'serverlessJsonURL'),
+    'places list displays Default path when no landing path is set' => is_string($index) && str_contains($index, 'Default path'),
+    'place description is available as a Place Name tooltip' => is_string($index) && str_contains($index, 'title="\' . h($description)'),
+    'thumbnail opens an accessible 16:9 preview dialog' => is_string($index) && str_contains($index, 'thumbnail-dialog') && str_contains($css, 'aspect-ratio: 16 / 9;'),
+    'Edit action uses the dark button style' => is_string($index) && str_contains($index, 'class="button edit-button"') && is_string($css) && str_contains($css, '.dream-actions .edit-button'),
     'stylesheet provides 200px brand and dashboard layout' => is_string($css) && str_contains($css, 'width: 200px;') && str_contains($css, '.dashboard-section'),
 ];
 

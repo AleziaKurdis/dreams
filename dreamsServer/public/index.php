@@ -340,17 +340,45 @@ if ($user !== null) {
     } else {
         $content .= '<div class="dream-list">';
         foreach ($records as $record) {
+            $imageUrl = (string)($record['image'] ?? '');
+            $description = (string)($record['description'] ?? '');
+            $isPublic = !array_key_exists('publicVisible', $record) || (bool)$record['publicVisible'];
+            $jsonUrl = (string)($record['serverlessJsonURL'] ?? '');
+            $landingPath = (string)($record['path'] ?? '');
+
             $content .= '<article class="dream-item">';
-            if ((string)($record['image'] ?? '') !== '') {
-                $content .= '<img src="' . h((string)$record['image']) . '" alt="" loading="lazy">';
+            if ($imageUrl !== '') {
+                $content .= '<button class="thumbnail-preview" type="button" data-preview-src="' . h($imageUrl) . '" data-preview-alt="' . h((string)$record['name']) . '" aria-label="Preview thumbnail for ' . h((string)$record['name']) . '"><img src="' . h($imageUrl) . '" alt="" loading="lazy"></button>';
             } else {
                 $content .= '<div class="dream-placeholder">✦</div>';
             }
-            $content .= '<div class="dream-details"><h2>' . h((string)$record['name']) . '</h2><p>' . h((string)($record['description'] ?? '')) . '</p><span class="muted">Landing: ' . h((string)$record['path']) . '</span></div>';
-            $content .= '<div class="dream-actions"><a href="/placenames/' . (int)$record['id'] . '/edit">Edit</a><form method="post" action="/placenames/' . (int)$record['id'] . '/delete" onsubmit="return confirm(\'Delete this place? This cannot be undone.\')">' . csrfField($session->csrfToken()) . '<button class="danger-button" type="submit">Delete</button></form></div>';
+            $content .= '<div class="dream-details">';
+            $content .= '<h2><span class="place-name" title="' . h($description) . '">' . h((string)$record['name']) . '</span> <span class="visibility-tag ' . ($isPublic ? 'public' : 'private') . '">' . ($isPublic ? 'Public' : 'Private') . '</span></h2>';
+            $content .= '<p class="place-json-url"><a href="' . h($jsonUrl) . '" target="_blank" rel="noopener noreferrer">' . h($jsonUrl) . '</a></p>';
+            $content .= '<p class="place-landing">' . ($landingPath !== '' ? h($landingPath) : 'Default path') . '</p>';
+            $content .= '</div>';
+            $content .= '<div class="dream-actions"><a class="button edit-button" href="/placenames/' . (int)$record['id'] . '/edit">Edit</a><form method="post" action="/placenames/' . (int)$record['id'] . '/delete" onsubmit="return confirm(\'Delete this place? This cannot be undone.\')">' . csrfField($session->csrfToken()) . '<button class="danger-button" type="submit">Delete</button></form></div>';
             $content .= '</article>';
         }
         $content .= '</div>';
+        $content .= '<dialog class="thumbnail-dialog" aria-label="Thumbnail preview"><div class="thumbnail-dialog-content"><button class="thumbnail-dialog-close" type="button" aria-label="Close preview">×</button><img src="" alt=""></div></dialog>';
+        $content .= '<script>
+(function () {
+ const dialog=document.querySelector(".thumbnail-dialog");
+ if(!dialog)return;
+ const preview=dialog.querySelector("img");
+ document.querySelectorAll(".thumbnail-preview").forEach(function(button){
+  button.addEventListener("click",function(){
+   preview.src=button.dataset.previewSrc;
+   preview.alt=button.dataset.previewAlt||"";
+   dialog.showModal();
+  });
+ });
+ dialog.querySelector(".thumbnail-dialog-close").addEventListener("click",function(){dialog.close();});
+ dialog.addEventListener("click",function(event){if(event.target===dialog)dialog.close();});
+ dialog.addEventListener("close",function(){preview.src="";preview.alt="";});
+})();
+</script>';
     }
     $content .= '</div></details>';
 
