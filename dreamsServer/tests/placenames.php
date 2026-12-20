@@ -48,6 +48,7 @@ try {
     assertPlacename(!$repository->isNameAvailable(''), 'An empty name should not be reported as available.');
     assertPlacename($repository->isNameAvailable('A Different Place'), 'A name not in use should be available.');
     assertPlacename(!$repository->isNameAvailable('crystal garden'), 'An existing name should be unavailable case-insensitively.');
+    assertPlacename(!$repository->isNameAvailable('PUBLIC') && !$repository->isNameAvailable('Application'), 'Reserved names should be unavailable in the live name check.');
     $nullPath = $repository->create(7, array_merge($input, ['name' => 'NullPath', 'path' => '']));
     assertPlacename($nullPath['path'] === null, 'An empty landing path should be stored as null.');
     foreach (['Place Name', 'bad/name', 'name?query', 'name#fragment', 'étoile', 'api', 'PUBLIC', 'Application', 'login'] as $invalidName) {
