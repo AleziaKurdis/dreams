@@ -10,6 +10,9 @@ RewriteRule ^(.+)$ /$1/ [R=301,L]
 # Never expose application code, configuration, storage, tests, or support files.
 RewriteRule ^(app|bin|certificates|config|data|docs|tests)(/|$) - [F,L]
 
+# Serve the Overte in-world application directly from its deployment directory.
+RewriteRule ^application(/|$) - [L]
+
 # Keep the public directory internal: visitors use clean URLs without /public/.
 RewriteCond %{REQUEST_URI} !^/public/
 RewriteRule ^(.*)$ public/$1 [L]
