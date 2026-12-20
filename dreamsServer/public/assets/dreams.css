@@ -267,3 +267,11 @@ form button { margin-top: 5px; }
  .account-email { flex-basis:calc(100% - 48px); margin-left:44px; }
  .account-summary .edit-button { margin-left:auto; }
 }
+
+/* Account deletion and per-place dream URL copy action */
+.account-summary { flex-wrap:wrap; }
+.account-delete-form { display:block; margin:0 0 0 auto; }
+.account-delete-form button { margin:0; }
+.copy-dream-url-button { padding:7px 10px; background:#39332d; color:var(--text); border:1px solid #51483f; font-size:.82rem; white-space:nowrap; }
+.copy-dream-url-button:hover { background:#4a4037; }
+@media (max-width:700px) { .account-delete-form { margin-left:auto; } .dream-actions { flex-wrap:wrap; } }

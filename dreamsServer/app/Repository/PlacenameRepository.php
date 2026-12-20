@@ -126,6 +126,13 @@ final class PlacenameRepository
         return $updated;
     }
 
+    public function deleteByAuthor(int $authorId): void
+    {
+        $this->store->modifyArray(self::FILE, static function (array $records) use ($authorId): array {
+            return array_values(array_filter($records, static fn (array $record): bool => (int)($record['authorID'] ?? 0) !== $authorId));
+        });
+    }
+
     public function delete(int $id, int $authorId): void
     {
         $this->store->modifyArray(self::FILE, function (array $records) use ($id, $authorId): array {

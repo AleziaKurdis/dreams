@@ -370,6 +370,29 @@ if ($user !== null && preg_match('#\A/placenames/([1-9][0-9]*)/delete\z#D', $pat
     }
 }
 
+if ($user !== null && $path === '/account/delete') {
+    if ($method !== 'POST') {
+        http_response_code(405);
+        header('Allow: POST');
+        renderPage('Method not allowed', '<section class="card"><h1>Method not allowed</h1><a href="/">Return to your account</a></section>');
+    }
+    if (!$session->verifyCsrfToken((string)($_POST['csrf_token'] ?? ''))) {
+        http_response_code(403);
+        renderPage('Request expired', '<section class="card"><h1>Request expired</h1><p>Please return and try again.</p><a href="/">Return to your account</a></section>');
+    }
+    try {
+        $accountId = (int)$user['id'];
+        $placenames->deleteByAuthor($accountId);
+        $users->deleteById($accountId);
+        $session->logout();
+        redirectTo('/?accountDeleted=1');
+    } catch (Throwable $exception) {
+        error_log('Dreams account deletion failed: ' . $exception->getMessage());
+        http_response_code(500);
+        renderPage('Account deletion failed', '<section class="card"><h1>Account deletion failed</h1><p>We could not completely delete your account. Please contact support before trying again.</p><a href="/">Return home</a></section>');
+    }
+}
+
 if ($user !== null && $path === '/account/edit') {
     $account = $users->findById((int)$user['id']);
     if ($account === null) {
@@ -437,7 +460,9 @@ if ($user !== null) {
     }
     $content .= '<div class="account-identity"><strong>' . h((string)$user['displayName']) . '</strong><span class="muted">@' . h((string)($users->findById((int)$user['id'])['username'] ?? '')) . '</span></div>';
     $content .= '<span class="account-email">' . h((string)($users->findById((int)$user['id'])['email'] ?? '')) . '</span>';
-    $content .= '<a class="button edit-button" href="/account/edit">Edit</a></div></div></details>';
+    $content .= '<a class="button edit-button" href="/account/edit">Edit</a>';
+    $content .= '<form class="account-delete-form" method="post" action="/account/delete" onsubmit="return confirm(\'Delete your account permanently? This will delete your account and ALL of your serverless places. This action cannot be undone.\')">' . csrfField($session->csrfToken()) . '<button class="danger-button" type="submit">Delete account</button></form>';
+    $content .= '</div></div></details>';
     $content .= '<details class="dashboard-section places-section" open><summary><span>Serverless places</span><span class="section-count">' . count($records) . '</span></summary>';
     $content .= '<div class="section-body"><div class="places-toolbar"><p class="intro">Manage your serverless places.</p><a class="button" href="/placenames/new">Add a serverless place</a></div>';
     if (isset($_GET['saved'])) {
@@ -467,13 +492,30 @@ if ($user !== null) {
             $content .= '<p class="place-json-url"><a href="' . h($jsonUrl) . '" target="_blank" rel="noopener noreferrer">' . h($jsonUrl) . '</a></p>';
             $content .= '<p class="place-landing">' . ($landingPath !== '' ? h($landingPath) : 'Default path') . '</p>';
             $content .= '</div>';
-            $content .= '<div class="dream-actions"><a class="button edit-button" href="/placenames/' . (int)$record['id'] . '/edit">Edit</a><form method="post" action="/placenames/' . (int)$record['id'] . '/delete" onsubmit="return confirm(\'Delete this place? This cannot be undone.\')">' . csrfField($session->csrfToken()) . '<button class="danger-button" type="submit">Delete</button></form></div>';
+            $dreamUrl = rtrim(((!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off') ? 'https' : 'http') . '://' . (string)($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''), '/') . '/' . rawurlencode((string)$record['name']);
+            $content .= '<div class="dream-actions"><button class="copy-dream-url-button" type="button" data-dream-url="' . h($dreamUrl) . '">Copy dream url</button><a class="button edit-button" href="/placenames/' . (int)$record['id'] . '/edit">Edit</a><form method="post" action="/placenames/' . (int)$record['id'] . '/delete" onsubmit="return confirm(\'Delete this place? This cannot be undone.\')">' . csrfField($session->csrfToken()) . '<button class="danger-button" type="submit">Delete</button></form></div>';
             $content .= '</article>';
         }
         $content .= '</div>';
         $content .= '<dialog class="thumbnail-dialog" aria-label="Thumbnail preview"><div class="thumbnail-dialog-content"><button class="thumbnail-dialog-close" type="button" aria-label="Close preview">×</button><img src="" alt=""></div></dialog>';
         $content .= '<script>
 (function () {
+ document.querySelectorAll(".copy-dream-url-button").forEach(function(button){
+  button.addEventListener("click",async function(){
+   const url=button.dataset.dreamUrl||"";
+   try {
+    if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(url);}
+    else {
+     const field=document.createElement("textarea"); field.value=url;
+     field.style.position="fixed"; field.style.opacity="0"; document.body.appendChild(field);
+     field.select(); const copied=document.execCommand("copy"); field.remove();
+     if(!copied) throw new Error("Clipboard copy failed");
+    }
+    const previous=button.textContent; button.textContent="Copied!";
+    window.setTimeout(function(){button.textContent=previous;},1600);
+   } catch(error) { window.prompt("Copy this dream URL:",url); }
+  });
+ });
  const dialog=document.querySelector(".thumbnail-dialog");
  if(!dialog)return;
  const preview=dialog.querySelector("img");
