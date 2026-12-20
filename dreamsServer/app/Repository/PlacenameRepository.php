@@ -73,6 +73,11 @@ final class PlacenameRepository
         return $name !== '' && $this->findByName($name) === null;
     }
 
+    public function listAll(): array
+    {
+        return $this->store->readArray(self::FILE);
+    }
+
     public function listByAuthor(int $authorId): array
     {
         return array_values(array_filter(

@@ -10,6 +10,10 @@ $repository = file_get_contents($root . '/app/Repository/PlacenameRepository.php
 
 $checks = [
     'front controller exists' => is_string($index) && str_contains($index, "require dirname(__DIR__) . '/app/bootstrap.php'"),
+    'public Dreams API is GET-only and returns JSON' => is_string($index) && str_contains($index, "if (\$path === '/api/v1/dreams')") && str_contains($index, "header('Allow: GET')") && str_contains($index, 'Content-Type: application/json; charset=utf-8'),
+    'public Dreams API filters private places and maps public fields' => is_string($index) && str_contains($index, "!\$isPublic") && str_contains($index, "'thumbnailUrl'") && str_contains($index, "'authorImageUrl'") && str_contains($index, "'dreamUrl'"),
+    'public Dreams API does not expose source JSON URL or private account fields' => is_string($index) && str_contains($index, "'author' => (string)(\$author['displayName']") && !str_contains(substr($index, strpos($index, "if (\$path === '/api/v1/dreams')"), strpos($index, "if (\$path === '/register')") - strpos($index, "if (\$path === '/api/v1/dreams')")), 'serverlessJsonURL'),
+    'placename repository can list all places for public discovery' => is_string(file_get_contents($root . '/app/Repository/PlacenameRepository.php')) && str_contains(file_get_contents($root . '/app/Repository/PlacenameRepository.php'), 'public function listAll(): array'),
     'registration route exists' => is_string($index) && str_contains($index, "if (\$path === '/register')"),
     'login route exists' => is_string($index) && str_contains($index, "if (\$path === '/login')"),
     'logout is POST-only' => is_string($index) && str_contains($index, "if (\$path === '/logout')") && str_contains($index, "header('Allow: POST')"),
@@ -37,7 +41,7 @@ $checks = [
     'account editor route uses CSRF-protected profile update' => is_string($index) && str_contains($index, "if (\$user !== null && \$path === '/account/edit')") && str_contains($index, 'verifyCsrfToken') && str_contains($index, 'updateProfile'),
     'account editor validates display name, image URL and email' => is_string($index) && str_contains($index, 'maxlength="72"') && str_contains($index, 'square image (1:1 ratio)') && str_contains($index, 'type="email"'),
     'account avatar is displayed as a 32px round image' => is_string($css) && str_contains($css, 'width:32px; height:32px; border-radius:50%'),
-    'user repository updates profile without changing username or password' => is_string(file_get_contents($root . '/app/Repository/UserRepository.php')) && str_contains(file_get_contents($root . '/app/Repository/UserRepository.php'), 'public function updateProfile')
+    'user repository updates profile without changing username or password' => is_string(file_get_contents($root . '/app/Repository/UserRepository.php')) && str_contains(file_get_contents($root . '/app/Repository/UserRepository.php'), 'public function updateProfile'),
     'welcome page uses the new Dreams tagline' => is_string($index) && str_contains($index, 'Your serverless worlds are like dreams.<br>Make them navigable.'),
     'welcome page describes Dreams as a discovery and navigation system' => is_string($index) && str_contains($index, 'Dreams is a serverless worlds discovery and navigation system for Overte.'),
     'account dashboard labels the section Serverless places' => is_string($index) && str_contains($index, '<span>Serverless places</span>'),
