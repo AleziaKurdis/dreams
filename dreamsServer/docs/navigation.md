@@ -8,11 +8,15 @@ Examples:
 
 ```text
 https://dreams.example/Crystal%20Garden
-https://dreams.example/Crystal%20Garden/230,345,344/0,1,0,0
+https://dreams.example/Crystal-Garden/230,345,344
+https://dreams.example/Crystal-Garden/230,345,344/0,1,0,0
 ```
 
-- With no explicit path, Dreams uses the placename's stored default `path`.
-- With an explicit path, Dreams uses the destination supplied in the URL.
+- With no explicit path, Dreams uses the placename's stored default `path`; if that is null, the source JSON's original default is preserved.
+- A position-only URL supplies the identity quaternion `0,0,0,1`.
+- With an explicit position and orientation, Dreams uses the destination supplied in the URL.
+- Explicit URL destinations take precedence over the saved landing path.
+- Commas are accepted in coordinate URL segments, but not in placenames.
 - The placename portion must be decoded safely and resolved as a placename name. It must not be treated as a filesystem path.
 
 ## Canonical path format
@@ -46,9 +50,15 @@ The original source JSON must never be modified. Do not save a transformed copy,
 
 ## Confirmed source structure
 
-The sample serverless-world JSON examined during planning stores the default landing point in `Paths["/"]`. The implementation must preserve the surrounding JSON and update only the landing-point value needed for the requested destination.
+A representative Overte serverless-world document (`inertiaMinos.json`) stores the default landing point as a string at `Paths["/"]`, for example:
 
-Before coding the transformer, inspect a representative real Overte serverless-world JSON document and confirm the exact value shape and property names inside `Paths["/"]`. Do not guess the nested structure.
+```json
+"Paths": {
+  "/": "/-3999.98,-4089.8,-4001.9/0,-0.0216264,0.000152732,0.999766"
+}
+```
+
+The provider updates only this string in the decoded document and returns the transformed JSON. The original source is never modified.
 
 ## Remote URL safety
 
@@ -65,4 +75,4 @@ The fetcher must defend against SSRF:
 - Enforce a maximum response size before decoding JSON.
 - Reject non-success HTTP responses, invalid JSON, and unexpected document structure.
 
-The exact timeout and response-size values can be selected during implementation and documented in configuration.
+The provider disables redirects, pins the HTTPS connection to a validated DNS address, uses 5-second connection and 15-second total timeouts, and limits the response body to 5 MiB. It requires the PHP cURL extension.
