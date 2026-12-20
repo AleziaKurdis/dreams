@@ -19,6 +19,12 @@ https://dreams.example/Crystal-Garden/230,345,344/0,1,0,0
 - Commas are accepted in coordinate URL segments, but not in placenames.
 - The placename portion must be decoded safely and resolved as a placename name. It must not be treated as a filesystem path.
 
+## Reserved first-level names
+
+Place names are case-insensitive with respect to reserved application and private-directory names. The following names cannot be used as the first URL segment: `api`, `register`, `login`, `logout`, `placenames`, `account`, `assets`, `public`, `application`, `app`, `config`, `tests`, and `docs`.
+
+This prevents place URLs from colliding with Dreams routes or directories used by the server installation. The live name-availability check, server-side creation validation, and navigation URL parser all enforce the restriction.
+
 ## Canonical path format
 
 Paths use this structure:

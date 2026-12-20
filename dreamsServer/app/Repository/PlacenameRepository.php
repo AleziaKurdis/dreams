@@ -14,6 +14,7 @@ use RuntimeException;
 final class PlacenameRepository
 {
     private const FILE = 'placenames.json';
+    private const RESERVED_NAMES = ['api', 'register', 'login', 'logout', 'placenames', 'account', 'assets', 'public', 'application', 'app', 'config', 'tests', 'docs'];
 
     public function __construct(private JsonFileStore $store)
     {
@@ -70,9 +71,8 @@ final class PlacenameRepository
     public function isNameAvailable(string $name): bool
     {
         $name = trim($name);
-        $reservedNames = ['api', 'register', 'login', 'logout', 'placenames', 'account', 'assets', 'public', 'application'];
         return $name !== ''
-            && !in_array(strtolower($name), $reservedNames, true)
+            && !in_array(strtolower($name), self::RESERVED_NAMES, true)
             && $this->findByName($name) === null;
     }
 
@@ -177,8 +177,7 @@ final class PlacenameRepository
             if (preg_match('/\\A[A-Za-z0-9._~-]+\\z/D', $name) !== 1) {
                 throw new InvalidArgumentException('Placename may contain only letters, numbers, hyphens, underscores, tildes, and periods.');
             }
-            $reservedNames = ['api', 'register', 'login', 'logout', 'placenames', 'account', 'assets', 'public', 'application'];
-            if (in_array(strtolower($name), $reservedNames, true)) {
+            if (in_array(strtolower($name), self::RESERVED_NAMES, true)) {
                 throw new InvalidArgumentException('That placename is reserved by Dreams.');
             }
         }

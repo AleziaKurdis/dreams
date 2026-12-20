@@ -48,6 +48,15 @@ assertNavigation($full['destination'] === '/1,2,3/0,1,0,0', 'An explicit quatern
 $decoded = NavigationProvider::parseRequestPath('/A%2Ez', $canonicalize);
 assertNavigation($decoded['name'] === 'A.z', 'The placename segment should be URL-decoded once.');
 
+foreach (['/app', '/config', '/tests', '/docs', '/APP', '/CONFIG', '/TESTS', '/DOCS'] as $reservedPath) {
+    try {
+        NavigationProvider::parseRequestPath($reservedPath, $canonicalize);
+    } catch (InvalidArgumentException|RuntimeException) {
+        continue;
+    }
+    throw new RuntimeException('Reserved directory name was accepted as a Dream URL: ' . $reservedPath);
+}
+
 foreach (['/MINOS/1,2', '/MINOS/1,2,3/0,0,0', '/MINOS/16001,0,0', '/MINOS/0,0,0/0,0,0,0', '/MINOS/1,2,3/0,0,0,1/extra', '/bad%2Fname'] as $invalid) {
     try {
         NavigationProvider::parseRequestPath($invalid, $canonicalize);

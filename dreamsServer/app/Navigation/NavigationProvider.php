@@ -11,6 +11,7 @@ use RuntimeException;
  */
 final class NavigationProvider
 {
+    private const RESERVED_NAMES = ['api', 'register', 'login', 'logout', 'placenames', 'account', 'assets', 'public', 'application', 'app', 'config', 'tests', 'docs'];
     private const MAX_RESPONSE_BYTES = 5_242_880;
     private const CONNECT_TIMEOUT_SECONDS = 5;
     private const TOTAL_TIMEOUT_SECONDS = 15;
@@ -33,6 +34,10 @@ final class NavigationProvider
         $name = rawurldecode($segments[0]);
         if (preg_match('/\A[A-Za-z0-9._~-]{1,80}\z/D', $name) !== 1) {
             throw new RuntimeException('Invalid placename.');
+        }
+
+        if (in_array(strtolower($name), self::RESERVED_NAMES, true)) {
+            throw new RuntimeException('Reserved placename.');
         }
 
         $destination = null;
