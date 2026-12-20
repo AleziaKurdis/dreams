@@ -7,7 +7,8 @@ A Dream address identifies one placename (one source world) and one landing dest
 Examples:
 
 ```text
-https://dreams.example/Crystal%20Garden
+https://dreams.example/Crystal-Garden
+https://dreams.example/Crystal-Garden/230,345,344
 https://dreams.example/Crystal-Garden/230,345,344
 https://dreams.example/Crystal-Garden/230,345,344/0,1,0,0
 ```
