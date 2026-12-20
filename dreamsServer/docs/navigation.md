@@ -9,7 +9,6 @@ Examples:
 ```text
 https://dreams.example/Crystal-Garden
 https://dreams.example/Crystal-Garden/230,345,344
-https://dreams.example/Crystal-Garden/230,345,344
 https://dreams.example/Crystal-Garden/230,345,344/0,1,0,0
 ```
 
