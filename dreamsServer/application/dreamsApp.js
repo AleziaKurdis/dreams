@@ -31,7 +31,8 @@
         text: APP_NAME,
         icon: APP_ICON_INACTIVE,
         activeIcon: APP_ICON_ACTIVE,
-        captionColor: ICON_CAPTION_COLOR
+        captionColor: ICON_CAPTION_COLOR,
+        sortOrder: 8
     });
 
 

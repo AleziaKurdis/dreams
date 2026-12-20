@@ -369,7 +369,12 @@
                     displayCurrentLocation();
                 }
             });
-            
+
+            function displayCurrentLocation() {
+                loadRecordsUpTo = NUMBER_OF_RECORDS_PER_LOAD;
+                document.getElementById("currentLocation").value = currentLocation;
+            }
+
             function getCurrentLocation() {
                 let messageToSend = {
                     "channel": channel,
