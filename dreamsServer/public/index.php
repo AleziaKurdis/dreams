@@ -59,26 +59,12 @@ function placenameForm(array $record, string $action, string $csrfToken, string 
     $content .= '<label><span class="field-label">Description</span><textarea name="description" maxlength="1024" rows="4">' . h((string)($record['description'] ?? '')) . '</textarea><span class="field-help">Maximum 1024 characters.</span></label>';
     $isPublic = !array_key_exists('publicVisible', $record) || (bool)$record['publicVisible'];
     $content .= '<input type="hidden" name="publicVisible" value="0"><label class="checkbox-label"><input id="public-visible" type="checkbox" name="publicVisible" value="1"' . ($isPublic ? ' checked' : '') . '> <span>Visible publicly in Dreams application</span></label>';
-    $content .= '<label><span class="field-label">Thumbnail (HTTPS) <span id="thumbnail-required-indicator" class="required-indicator"' . ($isPublic ? '' : ' hidden') . '>*</span></span><input id="place-thumbnail" type="url" name="image" placeholder="https://example.com/image.jpg" value="' . h((string)($record['image'] ?? '')) . '"></label>';
+    $content .= '<label><span class="field-label">Thumbnail (HTTPS)</span><input type="url" name="image" placeholder="https://example.com/image.jpg" value="' . h((string)($record['image'] ?? '')) . '"></label>';
     $content .= '<label><span class="field-label">Serverless world JSON URL (HTTPS) <span class="required-indicator">*</span></span><input type="url" name="serverlessJsonURL" required placeholder="https://example.com/world.json" value="' . h((string)($record['serverlessJsonURL'] ?? '')) . '"></label>';
     $content .= '<label><span class="field-label">Landing path</span><input name="path" value="' . h((string)($record['path'] ?? '')) . '"><span class="field-help">(Format: /x,y,z/x,y,z,w) If left null, Dreams will use the default landing path from the JSON.</span></label>';
     $content .= '<p class="field-help">Position: three coordinates from -16000 to 16000. Orientation: four quaternion values. The quaternion is normalized when saved.</p>';
     $content .= '<div class="form-actions"><button type="submit">' . h($buttonLabel) . '</button><a class="button secondary-button" href="/">Cancel</a></div></form></section>';
-    $content .= '<script>
-(function () {
- const visibility=document.getElementById("public-visible");
- const thumbnail=document.getElementById("place-thumbnail");
- const indicator=document.getElementById("thumbnail-required-indicator");
- if(visibility&&thumbnail&&indicator){
-  const updateThumbnailRequirement=function(){
-   thumbnail.required=visibility.checked;
-   indicator.hidden=!visibility.checked;
-  };
-  visibility.addEventListener("change",updateThumbnailRequirement);
-  updateThumbnailRequirement();
- }
-})();
-';
+
     if ($isCreate) {
         $content .= '(function () {
  const input=document.getElementById("place-name"), feedback=document.getElementById("place-name-feedback");
