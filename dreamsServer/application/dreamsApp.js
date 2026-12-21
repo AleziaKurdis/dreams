@@ -21,7 +21,7 @@
     var appStatus = false;
     var channel = "ak.application.dreams";
     var timestamp = 0;
-    var INTERCALL_DELAY = 200; //0.3 sec
+    var INTERCALL_DELAY = 200; //0.2 sec
     
     var tablet = Tablet.getTablet("com.highfidelity.interface.tablet.system");
 
