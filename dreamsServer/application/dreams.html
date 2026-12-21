@@ -14,7 +14,7 @@
     <head>
         <meta charset="UTF-8">
         <link rel="stylesheet" href="fonts.css">
-        <link rel="stylesheet" href="dreams.css">
+        <link rel="stylesheet" href="dreams.css?v=3">
     </head>
     <body>
         <div id="toolbar">
@@ -59,20 +59,8 @@
                         <td id="" width='29%'>
                             
                             <div id="placeDetail-visitBtn-container"></div>
-                            <div id="placeDetail-rezPortalBtn-container"></div>
-                            <div id="placeDetail-copyPlaceURLBtn-container"></div>
-                            <div id="placeDetail-maturity"></div>
-                            <div id="placeDetail-placedata">
-                                DOMAIN:
-                                <div id="placeDetail-domain"></div>
-                                <br><br>USERS:<br>
-                                <div id="placeDetail-users"></div>
-                                <br><br>
-                                <div id="placeDetail-capacity"></div>
-                                <br><br>
-                                REGION:
-                                <div id="placeDetail-metaverse"></div>
-                                <div id="placeDetail-region"></div>
+                            <div id="placeDetail-copyPlaceURLBtn-container"></div><br><br><hr>
+                            <div id="placeDetail-dreamUrl"></div>
                             </div>
                         </td>
                     </tr>
@@ -87,6 +75,7 @@
             const channel = "ak.application.dreams";
             const NUMBER_OF_RECORDS_PER_LOAD = 20;
             let loadRecordsUpTo = NUMBER_OF_RECORDS_PER_LOAD;
+            let placeRecords = [];
 
             //Paths
             const thisPageName = "dreams.html";
@@ -107,7 +96,8 @@
             }
             
             async function generateContent() {
-                let placeRecords = await getDataFromDreamsAPI();
+                placeRecords = [];
+                placeRecords = await getDataFromDreamsAPI();
                 let searchedText = document.getElementById("search").value;
                 let counter = 0;
                 let formatedList = "";
@@ -198,19 +188,20 @@
             }
 
             
-            function openDetail(placeId) {
-                for (var k=0; k < placeList.length; k++) {
-                    if (placeList[k].id === placeId) {
-                        var placeDetail = placeList[k];
+            function openDetail(name) {
+                let placeDetail = {};
+                for (let k=0; k < placeRecords.length; k++) {
+                    if (placeRecords[k].name === name) {
+                        placeDetail = placeRecords[k];
                         break;
                     }
                 }
 
-                var pictureUrl = "";
-                if (placeDetail.thumbnail === "") {
-                    pictureUrl = "icons/placeholder_" + placeDetail.metaverseRegion + ".jpg";
+                let pictureUrl = "";
+                if (placeDetail.thumbnailUrl === "") {
+                    pictureUrl = ROOT + "assets/placeholder.jpg";
                 } else {
-                    pictureUrl = placeDetail.thumbnail;
+                    pictureUrl = placeDetail.thumbnailUrl;
                 }
                 document.getElementById("placeDetail-image").style.backgroundImage = "url(" + pictureUrl + ")";
                 document.getElementById("placeDetail-image").style.backgroundRepeat = "no-repeat"; 
@@ -218,38 +209,15 @@
                 document.getElementById("placeDetail-image").style.backgroundSize = "cover";
 
                 document.getElementById("placeDetail-placeName").innerHTML = placeDetail.name;
-                document.getElementById("placeDetail-managers").innerHTML = "By <br>&nbsp;&nbsp;&nbsp;&nbsp;" + placeDetail.managers;
+                document.getElementById("placeDetail-managers").innerHTML = "By <br>&nbsp;&nbsp;&nbsp;&nbsp;<img src='" + placeDetail.authorImageUrl + "' class='avatar'>" + placeDetail.author;
                 document.getElementById("placeDetail-description").innerHTML = placeDetail.description;
 
-                var placeUrl = "hifi://" + placeDetail.name;
-                if (placeDetail.metaverseRegion !== "local") {
-                    placeUrl = "hifi://" + placeDetail.address;
-                }                
-                document.getElementById("placeDetail-visitBtn-container").innerHTML = "<button id='placeDetail-visitBtn' onclick='teleport(" + '"' + placeDetail.id + '"' + ", " + '"' + placeUrl + '"' + "); return false;'>Visit</button>";
-                document.getElementById("placeDetail-rezPortalBtn-container").innerHTML = "<button id='placeDetail-rezPortalBtn' onclick='rezPortal(" + '"' + placeDetail.name + '"' + ", " + '"' + placeUrl + '"' + ", " + '"' + placeDetail.id + '"' + "); return false;'>Portal</button>";
-                document.getElementById("placeDetail-copyPlaceURLBtn-container").innerHTML = "<button id='placeDetail-copyPlaceURLBtn' onclick='copyPlaceURL(" + '"' + placeUrl + '"' + "); return false;'>Copy URL</button>";
-                document.getElementById("placeDetail-maturity").innerHTML = placeDetail.maturity.toUpperCase();
-                document.getElementById("placeDetail-maturity").className = placeDetail.maturity + "FilterOn placeMaturity";
-                document.getElementById("placeDetail-domain").innerHTML = placeDetail.domain.toUpperCase();
-                var placeAttendance = "" + placeDetail.place_attendance;
-                if (placeDetail.place_attendance === -1) {
-                    placeAttendance = "-";
-                }
-                var userBlock = "<table class='detailUserCount'><tr>";
-                userBlock += "<td class='detailUserCountHeader'>PLACE</td>";
-                userBlock += "<td class='detailUserCountHeader'>DOMAIN</td>";
-                userBlock += "</tr><tr>";
-                userBlock += "<td class='detailUserCount'><font class='" + placeDetail.accessStatus + "'>" + placeAttendance + "</font></td>";
-                userBlock += "<td class='detailUserCount'><font class='" + placeDetail.domainAccessStatus + "'>" + placeDetail.current_attendance + "</font></td>";
-                userBlock += "</tr></table>";
-                document.getElementById("placeDetail-users").innerHTML = userBlock;
-                var capacity = "UNDEFINED";
-                if (placeDetail.capacity !== 0) {
-                    capacity = placeDetail.capacity;
-                }
-                document.getElementById("placeDetail-capacity").innerHTML = "CAPACITY: <b>" + capacity + "</b>";
-                document.getElementById("placeDetail-metaverse").innerHTML = "<font class='region-" + placeDetail.metaverseRegion.toUpperCase() + "'>" + placeDetail.metaverseServer + "</font>";
-                document.getElementById("placeDetail-region").innerHTML = "<font class='region-" + placeDetail.metaverseRegion.toUpperCase() + "'>" + placeDetail.metaverseRegion.toUpperCase() + "</font>";
+                document.getElementById("placeDetail-visitBtn-container").innerHTML = "<button id='placeDetail-visitBtn' onclick='teleport(" + '"' + placeDetail.dreamUrl + '"' + "); return false;'>Visit</button>";
+                document.getElementById("placeDetail-copyPlaceURLBtn-container").innerHTML = "<button id='placeDetail-copyPlaceURLBtn' onclick='copyUrl(" + '"' + placeDetail.dreamUrl + '"' + "); return false;'>Copy URL</button>";
+
+                
+                document.getElementById("placeDetail-dreamUrl").innerHTML = "<font class='dreamUrl'>" + placeDetail.dreamUrl + "</font>";
+
 
                 document.getElementById("placeDetail").style.transform = "translateX(0%)";
             }

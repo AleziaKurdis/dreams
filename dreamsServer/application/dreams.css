@@ -1315,3 +1315,17 @@ font.welcome:hover {
     margin: 0;
     padding: 0;
 }
+
+font.dreamUrl {
+    color: #F9C74F;
+    font-size: 10px;
+    font-style: none;
+    text-align: left;
+}
+
+.avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    border: 1px solid #000000;
+}
