@@ -577,6 +577,19 @@ if ($user !== null) {
 } else {
     $content = '<section class="hero"><p class="eyebrow">EXPLORE BEYOND THE ORDINARY</p><h1>Your serverless worlds are like dreams.<br>Make them navigable.</h1>';
     $content .= '<p class="intro">Dreams is a serverless worlds discovery and navigation system for Overte.</p>';
-    $content .= '<div class="actions"><a class="button" href="/register">Create account</a><a class="button secondary-button" href="/login">Log in</a></div></section>';
+    $content .= '<div class="actions"><a class="button" href="/register">Create account</a><a class="button secondary-button" href="/login">Log in</a></div>';
+
+    $installHost = strtolower((string)($_SERVER['SERVER_NAME'] ?? ''));
+    if (preg_match('/\\A(?=.{1,253}\\z)[A-Za-z0-9.-]+\\z/D', $installHost) === 1) {
+        $installScheme = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off') ? 'https' : 'http';
+        $installScriptUrl = $installScheme . '://' . $installHost . '/application/dreamsApp.js';
+        $content .= '<section class="install-card"><h2>Use Dreams inside Overte</h2>';
+        $content .= '<p>Install the Dreams tablet application to discover and visit serverless worlds without leaving Overte.</p>';
+        $content .= '<ol><li>In Overte, open <strong>Edit &gt; Running Scripts...</strong></li>';
+        $content .= '<li>Click <strong>Load scripts</strong>, then click <strong>From URL</strong>.</li>';
+        $content .= '<li>Enter this script URL:</li></ol>';
+        $content .= '<code class="install-script-url">' . h($installScriptUrl) . '</code></section>';
+    }
+    $content .= '</section>';
 }
 renderPage('Home', $content);
