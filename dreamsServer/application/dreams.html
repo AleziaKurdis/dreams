@@ -115,66 +115,137 @@
                 
                 let searchedText = document.getElementById("search").value;
                 let counter = 0;
-                let formatedList = "";
-        
+                const listContent = document.getElementById("list_content");
+                listContent.replaceChildren();
+
                 for (let i = 0; i < placeRecords.length; i++) {
                     if (counter === loadRecordsUpTo) {
-                        //Display Load More button
-                        formatedList = formatedList + "<div id='loadMore'><button id='loadMoreBtn' onClick='loadMore();'>LOAD MORE...</button></div>";
+                        const loadMoreContainer = document.createElement("div");
+                        loadMoreContainer.id = "loadMore";
+
+                        const loadMoreButton = document.createElement("button");
+                        loadMoreButton.id = "loadMoreBtn";
+                        loadMoreButton.textContent = "LOAD MORE...";
+                        loadMoreButton.addEventListener("click", loadMore);
+
+                        loadMoreContainer.appendChild(loadMoreButton);
+                        listContent.appendChild(loadMoreContainer);
                         break;
                     }
 
-                    let lowerCasePlaceName = placeRecords[i].name.toLowerCase();
-                    let lowerCasePlaceDescription = placeRecords[i].description.toLowerCase();
-                    let lowerCasePlaceAuthor = placeRecords[i].author.toLowerCase();
+                    const place = placeRecords[i];
+                    const placeName = String(place.name ?? "");
+                    const placeDescription = String(place.description ?? "");
+                    const placeAuthor = String(place.author ?? "");
+                    const searchText = searchedText.toLowerCase();
 
+                    if (placeName.toLowerCase().indexOf(searchText) !== -1 ||
+                        placeDescription.toLowerCase().indexOf(searchText) !== -1 ||
+                        placeAuthor.toLowerCase().indexOf(searchText) !== -1) {
 
-                    if (lowerCasePlaceName.indexOf(searchedText.toLowerCase()) !== -1 ||
-                        lowerCasePlaceDescription.indexOf(searchedText.toLowerCase()) !== -1 ||
-                        lowerCasePlaceAuthor.indexOf(searchedText.toLowerCase()) !== -1 ) { 
-                        
-                        let moreStyle = " style='background-image: url(" + placeRecords[i].thumbnailUrl + "); background-repeat: no-repeat; background-position: 50% 50%; background-size: cover;'";
-                        let maxCharNumber = 110;
+                        const entry = document.createElement("div");
+                        entry.className = "placeEntry placeEntryMediumSize";
 
-                        let shortenedDescription = placeRecords[i].description.substr(0, maxCharNumber);
-                        if (shortenedDescription.slice(-1) !== ".") {
-                            shortenedDescription = shortenedDescription + "...";
+                        const thumbnailUrl = getSafeHttpsUrl(place.thumbnailUrl);
+                        if (thumbnailUrl !== "") {
+                            entry.style.backgroundImage = 'url("' + thumbnailUrl + '")';
+                            entry.style.backgroundRepeat = "no-repeat";
+                            entry.style.backgroundPosition = "50% 50%";
+                            entry.style.backgroundSize = "cover";
                         }
 
-                        let promoted = " placeEntryMediumSize";
-                        let promotedblur = " promotedblur";
-                        let prompotionDescHeight = " style='height: 60px; '";
+                        const blur = document.createElement("div");
+                        blur.className = "blur promotedblur";
 
-                        formatedList = formatedList + "<div class = 'placeEntry" + promoted + "'" + moreStyle + "><div class = 'blur" + promotedblur + "'>";
-                        formatedList = formatedList + "<table class='placeTable'>";
-                        formatedList = formatedList + "    <tr valign = 'top'>";
-                        formatedList = formatedList + "        <td width='2%'></td>";                                
-                        formatedList = formatedList + "        <td align='left' width='75%' onclick='teleport(" + '"' + placeRecords[i].dreamUrl + '"' + "); return false;'><a class= 'placeTitle' href='javascript:void(0)' onclick='teleport(" + '"' + placeRecords[i].dreamUrl + '"' + "); return false;'>" + placeRecords[i].name + "</a></td>";
+                        const titleTable = document.createElement("table");
+                        titleTable.className = "placeTable";
+                        const titleRow = document.createElement("tr");
+                        titleRow.vAlign = "top";
 
-                        formatedList = formatedList + "        <td align='right' ><span style='padding: 0%; cursor: pointer;' onclick='openDetail(" + '"' + placeRecords[i].name + '"' + ")'><img src='assets/info.png' width='26' height='26' draggable='false'></span></td>";
+                        const titleSpacer = document.createElement("td");
+                        titleSpacer.width = "2%";
+                        titleRow.appendChild(titleSpacer);
 
-                        formatedList = formatedList + "    </tr>";
-                        formatedList = formatedList + "</table>";
+                        const titleCell = document.createElement("td");
+                        titleCell.align = "left";
+                        titleCell.width = "75%";
+                        titleCell.addEventListener("click", function() {
+                            teleport(place.dreamUrl);
+                        });
 
-                        formatedList = formatedList + "<table class='placeTable'" + prompotionDescHeight + ">";
-                        formatedList = formatedList + "    <tr valign = 'bottom'>";
-                        formatedList = formatedList + "        <td width='2%'></td>";
-                        formatedList = formatedList + "        <td align='left' width='98%' class='place-entry-description' onclick='teleport(" + '"' + placeRecords[i].dreamUrl + '"' + "); return false;'>" + shortenedDescription + "</td><td>&nbsp;</td>";
-                        formatedList = formatedList + "    </tr>";
-                        formatedList = formatedList + "</table>";
+                        const titleLink = document.createElement("a");
+                        titleLink.className = "placeTitle";
+                        titleLink.href = "javascript:void(0)";
+                        titleLink.textContent = placeName;
+                        titleLink.addEventListener("click", function(event) {
+                            event.preventDefault();
+                            teleport(place.dreamUrl);
+                        });
+                        titleCell.appendChild(titleLink);
+                        titleRow.appendChild(titleCell);
 
-                        formatedList = formatedList + "</div></div>";
+                        const infoCell = document.createElement("td");
+                        infoCell.align = "right";
+                        const infoButton = document.createElement("span");
+                        infoButton.style.padding = "0%";
+                        infoButton.style.cursor = "pointer";
+                        infoButton.addEventListener("click", function() {
+                            openDetail(placeName);
+                        });
 
+                        const infoImage = document.createElement("img");
+                        infoImage.src = "assets/info.png";
+                        infoImage.width = 26;
+                        infoImage.height = 26;
+                        infoImage.draggable = false;
+                        infoButton.appendChild(infoImage);
+                        infoCell.appendChild(infoButton);
+                        titleRow.appendChild(infoCell);
+                        titleTable.appendChild(titleRow);
+                        blur.appendChild(titleTable);
+
+                        let shortenedDescription = placeDescription.slice(0, 110);
+                        if (shortenedDescription.slice(-1) !== ".") {
+                            shortenedDescription += "...";
+                        }
+
+                        const descriptionTable = document.createElement("table");
+                        descriptionTable.className = "placeTable";
+                        descriptionTable.style.height = "60px";
+                        const descriptionRow = document.createElement("tr");
+                        descriptionRow.vAlign = "bottom";
+
+                        const descriptionSpacer = document.createElement("td");
+                        descriptionSpacer.width = "2%";
+                        descriptionRow.appendChild(descriptionSpacer);
+
+                        const descriptionCell = document.createElement("td");
+                        descriptionCell.align = "left";
+                        descriptionCell.width = "98%";
+                        descriptionCell.className = "place-entry-description";
+                        descriptionCell.textContent = shortenedDescription;
+                        descriptionCell.addEventListener("click", function() {
+                            teleport(place.dreamUrl);
+                        });
+                        descriptionRow.appendChild(descriptionCell);
+
+                        const descriptionEnd = document.createElement("td");
+                        descriptionEnd.textContent = " ";
+                        descriptionRow.appendChild(descriptionEnd);
+                        descriptionTable.appendChild(descriptionRow);
+                        blur.appendChild(descriptionTable);
+
+                        entry.appendChild(blur);
+                        listContent.appendChild(entry);
                         counter++;
                     }
                 }
-                document.getElementById("list_content").innerHTML = formatedList;
-                
+
                 var placeInfo = " places";
                 if (counter <= 1) {
                     placeInfo = " place";
                 }
-                document.getElementById("listInfo").innerHTML = counter + placeInfo + " of " + placeRecords.length + ".";
+                document.getElementById("listInfo").textContent = counter + placeInfo + " of " + placeRecords.length + ".";
                 
             }
 
@@ -212,26 +283,56 @@
                     }
                 }
 
-                let pictureUrl = "";
-                if (placeDetail.thumbnailUrl === "") {
-                    pictureUrl = ROOT + "assets/placeholder.jpg";
-                } else {
-                    pictureUrl = placeDetail.thumbnailUrl;
+                const pictureUrl = getSafeHttpsUrl(placeDetail.thumbnailUrl) || ROOT + "assets/placeholder.jpg";
+                const detailImage = document.getElementById("placeDetail-image");
+                detailImage.style.backgroundImage = 'url("' + pictureUrl + '")';
+                detailImage.style.backgroundRepeat = "no-repeat";
+                detailImage.style.backgroundPosition = "center center";
+                detailImage.style.backgroundSize = "cover";
+
+                document.getElementById("placeDetail-placeName").textContent = String(placeDetail.name ?? "");
+
+                const managers = document.getElementById("placeDetail-managers");
+                managers.replaceChildren();
+                managers.appendChild(document.createTextNode("By "));
+                managers.appendChild(document.createElement("br"));
+                managers.appendChild(document.createTextNode("    "));
+
+                const authorImageUrl = getSafeHttpsUrl(placeDetail.authorImageUrl);
+                if (authorImageUrl !== "") {
+                    const authorImage = document.createElement("img");
+                    authorImage.src = authorImageUrl;
+                    authorImage.className = "avatar";
+                    authorImage.alt = "";
+                    managers.appendChild(authorImage);
                 }
-                document.getElementById("placeDetail-image").style.backgroundImage = "url(" + pictureUrl + ")";
-                document.getElementById("placeDetail-image").style.backgroundRepeat = "no-repeat"; 
-                document.getElementById("placeDetail-image").style.backgroundPosition = "center center"; 
-                document.getElementById("placeDetail-image").style.backgroundSize = "cover";
+                managers.appendChild(document.createTextNode(String(placeDetail.author ?? "")));
 
-                document.getElementById("placeDetail-placeName").innerHTML = placeDetail.name;
-                document.getElementById("placeDetail-managers").innerHTML = "By <br>&nbsp;&nbsp;&nbsp;&nbsp;<img src='" + placeDetail.authorImageUrl + "' class='avatar'>" + placeDetail.author;
-                document.getElementById("placeDetail-description").innerHTML = placeDetail.description;
+                document.getElementById("placeDetail-description").textContent = String(placeDetail.description ?? "");
 
-                document.getElementById("placeDetail-visitBtn-container").innerHTML = "<button id='placeDetail-visitBtn' onclick='teleport(" + '"' + placeDetail.dreamUrl + '"' + "); return false;'>Visit</button>";
-                document.getElementById("placeDetail-copyPlaceURLBtn-container").innerHTML = "<button id='placeDetail-copyPlaceURLBtn' onclick='copyUrl(" + '"' + placeDetail.dreamUrl + '"' + "); return false;'>Copy URL</button>";
+                const visitButton = document.createElement("button");
+                visitButton.id = "placeDetail-visitBtn";
+                visitButton.textContent = "Visit";
+                visitButton.addEventListener("click", function() {
+                    teleport(placeDetail.dreamUrl);
+                });
+                const visitContainer = document.getElementById("placeDetail-visitBtn-container");
+                visitContainer.replaceChildren(visitButton);
 
-                
-                document.getElementById("placeDetail-dreamUrl").innerHTML = "<font class='dreamUrl'>" + placeDetail.dreamUrl + "</font>";
+                const copyButton = document.createElement("button");
+                copyButton.id = "placeDetail-copyPlaceURLBtn";
+                copyButton.textContent = "Copy URL";
+                copyButton.addEventListener("click", function() {
+                    copyUrl(placeDetail.dreamUrl);
+                });
+                const copyContainer = document.getElementById("placeDetail-copyPlaceURLBtn-container");
+                copyContainer.replaceChildren(copyButton);
+
+                const dreamUrlText = document.createElement("span");
+                dreamUrlText.className = "dreamUrl";
+                dreamUrlText.textContent = String(placeDetail.dreamUrl ?? "");
+                const dreamUrlContainer = document.getElementById("placeDetail-dreamUrl");
+                dreamUrlContainer.replaceChildren(dreamUrlText);
 
 
                 document.getElementById("placeDetail").style.transform = "translateX(0%)";
@@ -272,26 +373,20 @@
                 while(new Date().getTime() < now + milliseconds){ /* do nothing */ } 
             }
 
-            function escapeStringHTML(text) {
-                // JSON.stringify will handle quotes and backslashes correctly so they won't break onclick.
-                // Extra quotes aren't needed, because JSON.stringify includes those.
-                return escapeHTML(JSON.stringify(text));
-            }
-
-            function escapeHTML(str) {
-                return str
-                    .replace(/&/g, "&amp;")
-                    .replace(/</g, "&lt;")
-                    .replace(/>/g, "&gt;")
-                    .replace(/"/g, "&quot;")
-                    .replace(/'/g, "&#039;");
-            }
-
-            function truncateString(str, maxLength) {
-                if (str.length > maxLength) {
-                    return str.slice(0, maxLength - 3) + "...";
+            function getSafeHttpsUrl(value) {
+                if (typeof value !== "string" || value === "") {
+                    return "";
                 }
-                return str;
+
+                try {
+                    const parsedUrl = new URL(value);
+                    if (parsedUrl.protocol !== "https:") {
+                        return "";
+                    }
+                    return parsedUrl.href;
+                } catch (error) {
+                    return "";
+                }
             }
 
             EventBridge.scriptEventReceived.connect(function (message) {
