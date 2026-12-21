@@ -71,6 +71,9 @@
                     if (instruction.url.length > 0) {
                         Window.location = instruction.url;
                     }
+                    Script.setTimeout(function () {
+                        sendCurrentLocationToUI();
+                    }, 3000);
                 } else if (instruction.action === "COPY_URL" && (n - timestamp) > INTERCALL_DELAY) {
                     d = new Date();
                     timestamp = d.getTime();
@@ -82,6 +85,21 @@
                     ScriptDiscoveryService.stopScript(Script.resolvePath(''), false);
                 } else if (instruction.action === "GET_CURENT_LOCATION") {
                     sendCurrentLocationToUI();
+                } else if (instruction.action === "COPY_AVATAR_LOCATION" && (n - timestamp) > INTERCALL_DELAY) {
+                    d = new Date();
+                    timestamp = d.getTime();
+                    let position = MyAvatar.position;
+                    let orientation = MyAvatar.orientation;
+                    let newUrl = instruction.baseUrl + "/" + position.x + "," + position.y + "," + position.z + "/" + orientation.x + "," + orientation.y + "," + orientation.z + "," + orientation.w;
+                    Window.copyToClipboard(newUrl);
+                    Window.displayAnnouncement("Avatar current location copied.");
+                    let messageToSent = {
+                        "channel": channel,
+                        "action": "CURRENT_LOCATION",
+                        "data": newUrl
+                    };
+
+                    tablet.emitScriptEvent(messageToSent);
                 }
             }
         }

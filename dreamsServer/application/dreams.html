@@ -14,7 +14,7 @@
     <head>
         <meta charset="UTF-8">
         <link rel="stylesheet" href="fonts.css">
-        <link rel="stylesheet" href="dreams.css?v=3">
+        <link rel="stylesheet" href="dreams.css?v=10">
     </head>
     <body>
         <div id="toolbar">
@@ -68,7 +68,17 @@
           </div>
         </div>
         <div style="text-align: right; width:100%;">
-            <button id="uninstall" onClick = "uninstall();">Uninstall this app</button>
+            <table style="width: 100%;">
+                <tr>
+                    <td style="width: 50%; text-align: left;">
+                        <span id='copyAvatarLocation'></span>
+                    </td>
+                    <td style="width: 50%; text-align: right;">
+                        
+                        <button id="uninstall" onClick = "uninstall();">Uninstall this app</button>
+                    </td>
+                </tr>
+            </table
         </div>
         
         <script>
@@ -76,11 +86,13 @@
             const NUMBER_OF_RECORDS_PER_LOAD = 20;
             let loadRecordsUpTo = NUMBER_OF_RECORDS_PER_LOAD;
             let placeRecords = [];
+            let currentLocation = "";
 
             //Paths
             const thisPageName = "dreams.html";
             const currentPath = window.location.protocol + "//" + window.location.host + window.location.pathname;
             const ROOT = currentPath.replace(thisPageName, "");
+            const BASEROOT = window.location.protocol + "//" + window.location.host;
 
             function filterSearch() {
                 document.getElementById("clearBtn").style.display = "block";
@@ -98,6 +110,9 @@
             async function generateContent() {
                 placeRecords = [];
                 placeRecords = await getDataFromDreamsAPI();
+                
+                orderDataUsingSeededRandom();
+                
                 let searchedText = document.getElementById("search").value;
                 let counter = 0;
                 let formatedList = "";
@@ -289,6 +304,25 @@
             function displayCurrentLocation() {
                 loadRecordsUpTo = NUMBER_OF_RECORDS_PER_LOAD;
                 document.getElementById("currentLocation").value = currentLocation;
+                if (currentLocation.toLowerCase().startsWith(BASEROOT.toLowerCase())) {
+                    document.getElementById("copyAvatarLocation").innerHTML = "<button class='copyAvatarLocBtn' onclick='copyCurrentAvatarLocation();'>Copy avatar current location</button>";
+                }
+            }
+
+            function copyCurrentAvatarLocation() {
+                let dreamBaseUrl = getDreamBaseURL(currentLocation);
+                let messageToSend = {
+                    "channel": channel,
+                    "action": "COPY_AVATAR_LOCATION",
+                    "baseUrl": dreamBaseUrl
+                };
+                EventBridge.emitWebEvent(JSON.stringify(messageToSend));
+            }
+
+            function getDreamBaseURL(url) {
+                const parsedURL = new URL(url);
+                const segments = parsedURL.pathname.split("/").filter(Boolean);
+                return parsedURL.origin + "/" + segments[0];
             }
 
             function getCurrentLocation() {
@@ -297,6 +331,44 @@
                     "action": "GET_CURENT_LOCATION"
                 };
                 EventBridge.emitWebEvent(JSON.stringify(messageToSend));
+            }
+
+            function orderDataUsingSeededRandom() {
+                const FIVE_DAYS = 5 * 24 * 60 * 60 * 1000;
+
+                // This seed changes every 5 days (UTC).
+                const seed = Math.floor(Date.now() / FIVE_DAYS);
+
+                // Generate a deterministic 32-bit hash.
+                function hashString(str) {
+                    let hash = 2166136261;
+
+                    for (let i = 0; i < str.length; i++) {
+                        hash ^= str.charCodeAt(i);
+                        hash = Math.imul(hash, 16777619);
+                    }
+
+                    return hash >>> 0;
+                }
+
+                // Give each Place a deterministic random value.
+                placeRecords.forEach(function(place) {
+                    place.randomOrder = hashString(seed + "|" + place.dreamUrl);
+                });
+
+                // Sort using the generated random values.
+                placeRecords.sort(function(a, b) {
+                    if (a.randomOrder !== b.randomOrder) {
+                        return a.randomOrder - b.randomOrder;
+                    }
+
+                    return a.dreamUrl.localeCompare(b.dreamUrl);
+                });
+
+                // Replace the hash with a sequential position.
+                placeRecords.forEach(function(place, index) {
+                    place.randomOrder = index + 1;
+                });
             }
             
             clearSearch();

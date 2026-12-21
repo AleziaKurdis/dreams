@@ -1290,10 +1290,11 @@ font.welcome:hover {
 #uninstall {
     font-family: Roboto;
     background-color: #111111;
-    font-size: 9px;
-    color: #cccccc;
+    font-size: 10px;
+    font-weight: 700;
+    color: #F9C74F;
     border-radius: 3px;
-    border: 0px solid #000000;
+    border: 1px solid #F9C74F;
     transition-duration: 0.2s;
     width: 100px;
     padding: 3px;
@@ -1302,13 +1303,35 @@ font.welcome:hover {
 
 #uninstall:hover {
     background-color: #000000;
-    color: #ffffff;
+    color: #F58220;
+    border: 1px solid #F58220;
 }
 
 #uninstall:focus {
     outline: none;
 }
 
+button.copyAvatarLocBtn {
+    font-family: Roboto;
+    background-color: #F9C74F;
+    font-size: 10px;
+    font-weight: 700;
+    color: #333333;
+    border-radius: 3px;
+    border: 0px solid #000000;
+    transition-duration: 0.2s;
+    padding: 3px;
+    margin-left: 3px;
+}
+
+button.copyAvatarLocBtn:hover {
+    background-color: #F58220;
+    color: #000000;
+}
+
+button.copyAvatarLocBtn:focus {
+    outline: none;
+}
 
 #brand {
     height: 45px;
