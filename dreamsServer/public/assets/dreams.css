@@ -317,3 +317,71 @@ form button { margin-top: 5px; }
         padding: 18px;
     }
 }
+
+.install-separator {
+    margin: 34px 0 26px;
+    border: 0;
+    border-top: 1px solid var(--line);
+}
+.install-card ol li:last-child {
+    padding-top: 5px;
+}
+.install-url-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 7px;
+}
+.install-script-url {
+    flex: 1;
+    min-width: 0;
+    color: var(--gold);
+    border-color: #66552d;
+}
+.copy-install-url {
+    display: inline-grid;
+    flex: 0 0 42px;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    margin: 0;
+    padding: 9px;
+    border: 1px solid var(--gold);
+    border-radius: 7px;
+    background: #30271f;
+    color: var(--gold);
+}
+.copy-install-url:hover {
+    background: #44351f;
+}
+.copy-install-url:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+.copy-install-url svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.copy-install-status {
+    color: var(--gold);
+    font-size: .82rem;
+    white-space: nowrap;
+}
+@media (max-width: 480px) {
+    .install-url-row {
+        flex-wrap: wrap;
+    }
+    .install-script-url {
+        flex-basis: calc(100% - 52px);
+    }
+    .copy-install-status {
+        flex-basis: 100%;
+        padding-left: 2px;
+    }
+}
