@@ -585,10 +585,45 @@ if ($user !== null) {
         $installScriptUrl = $installScheme . '://' . $installHost . '/application/dreamsApp.js';
         $content .= '<section class="install-card"><h2>Use Dreams inside Overte</h2>';
         $content .= '<p>Install the Dreams tablet application to discover and visit serverless worlds without leaving Overte.</p>';
+        $content .= '<hr class="install-separator">';
         $content .= '<ol><li>In Overte, open <strong>Edit &gt; Running Scripts...</strong></li>';
         $content .= '<li>Click <strong>Load scripts</strong>, then click <strong>From URL</strong>.</li>';
-        $content .= '<li>Enter this script URL:</li></ol>';
-        $content .= '<code class="install-script-url">' . h($installScriptUrl) . '</code></section>';
+        $content .= '<li><span>Enter this script URL:</span><div class="install-url-row">';
+        $content .= '<code class="install-script-url" id="install-script-url">' . h($installScriptUrl) . '</code>';
+        $content .= '<button class="copy-install-url" type="button" aria-label="Copy installation URL" title="Copy URL">';
+        $content .= '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button>';
+        $content .= '<span class="copy-install-status" aria-live="polite"></span></div></li></ol>';
+        $content .= '<script>
+(function () {
+ const button = document.querySelector(".copy-install-url");
+ const urlElement = document.getElementById("install-script-url");
+ const status = document.querySelector(".copy-install-status");
+ if (!button || !urlElement || !status) return;
+ button.addEventListener("click", async function () {
+  const url = urlElement.textContent.trim();
+  try {
+   if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(url);
+   } else {
+    const field = document.createElement("textarea");
+    field.value = url;
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.appendChild(field);
+    field.select();
+    const copied = document.execCommand("copy");
+    field.remove();
+    if (!copied) throw new Error("Clipboard copy failed");
+   }
+   status.textContent = "Copied!";
+  } catch (error) {
+   status.textContent = "Copy failed";
+   window.prompt("Copy this installation URL:", url);
+  }
+  window.setTimeout(function () { status.textContent = ""; }, 2000);
+ });
+})();
+</script></section>';
     }
     $content .= '</section>';
 }
