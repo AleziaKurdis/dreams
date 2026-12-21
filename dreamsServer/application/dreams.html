@@ -17,16 +17,16 @@
         <link rel="stylesheet" href="dreams.css">
     </head>
     <body>
-        <div id="header">
-            <img id="brand" src="assets/dreams_brand.png">
-        </div>
         <div id="toolbar">
             <table id='navigationBarContainer'>
                 <tr valign = 'middle'>
                     <td width = '100%'>
                         <table id='searchTableExternal'>
                             <tr>
-                                <td width='90%'>
+                                <td width='50%' align='left'>
+                                    <img id="brand" src="assets/dreams_brand.png">
+                                </td>
+                                <td width='50%' align='right'>
                                     <div id='searchFrame'>
                                         <table id='searchTable'>
                                             <tr>
@@ -106,134 +106,61 @@
                 generateContent();
             }
             
-            function generateContent() {
-                let placeRecords = getDataFromDreamsAPI();
-                alert(JSON.stringify(placeRecords));
+            async function generateContent() {
+                let placeRecords = await getDataFromDreamsAPI();
                 let searchedText = document.getElementById("search").value;
-/*
-                for (var i = 0; i < placeRecords.length; i++) {
+                let counter = 0;
+                let formatedList = "";
+        
+                for (let i = 0; i < placeRecords.length; i++) {
                     if (counter === loadRecordsUpTo) {
                         //Display Load More button
                         formatedList = formatedList + "<div id='loadMore'><button id='loadMoreBtn' onClick='loadMore();'>LOAD MORE...</button></div>";
                         break;
                     }
 
-                    if (searchedText !== "") {
-                        displaySearchFieldsFilter();
-                        document.getElementById("searchFiltersBar").style.display = "inline-block";
-                    } else {
-                        document.getElementById("searchFiltersBar").style.display = "none";
-                    }
+                    let lowerCasePlaceName = placeRecords[i].name.toLowerCase();
+                    let lowerCasePlaceDescription = placeRecords[i].description.toLowerCase();
+                    let lowerCasePlaceAuthor = placeRecords[i].author.toLowerCase();
 
-                    var lowerCasePlaceName = placeRecords[i].name.toLowerCase();
-                    var lowerCasePlaceDescription = placeRecords[i].description.toLowerCase();
-                    var lowerCasePlaceManagers = placeRecords[i].managers.toLowerCase();
-                    var lowerCasePlaceTags = placeRecords[i].tags.toLowerCase();
-                    if ((localFilter && placeRecords[i].metaverseRegion === "local") || 
-                        (federationFilter && placeRecords[i].metaverseRegion === "federation") || 
-                        (externalFilter && placeRecords[i].metaverseRegion === "external")) {
-                        if ((lifeOnlyFilter && placeRecords[i].accessStatus !== "NOBODY") || !lifeOnlyFilter) { 
-                            if ( maturityFilter.indexOf(placeRecords[i].maturity) !== -1){
-                                if ((lowerCasePlaceName.indexOf(searchedText.toLowerCase()) !== -1 && seachedFieldsFilter.indexOf("name") !== -1) ||
-                                    (lowerCasePlaceDescription.indexOf(searchedText.toLowerCase()) !== -1 && seachedFieldsFilter.indexOf("description") !== -1) ||
-                                    (lowerCasePlaceManagers.indexOf(searchedText.toLowerCase()) !== -1 && seachedFieldsFilter.indexOf("owners") !== -1) ||
-                                    (lowerCasePlaceTags.indexOf(searchedText.toLowerCase()) !== -1 && seachedFieldsFilter.indexOf("tags") !== -1) ) { 
-                                    
-                                    if (currentListFormat === "DOMAINS" && currentDomain !== placeRecords[i].domain) {
 
-                                        var capacity = "?";
-                                        if (placeRecords[i].capacity !== 0) {
-                                            capacity = placeRecords[i].capacity;
-                                        }
+                    if (lowerCasePlaceName.indexOf(searchedText.toLowerCase()) !== -1 ||
+                        lowerCasePlaceDescription.indexOf(searchedText.toLowerCase()) !== -1 ||
+                        lowerCasePlaceAuthor.indexOf(searchedText.toLowerCase()) !== -1 ) { 
+                        
+                        let moreStyle = " style='background-image: url(" + placeRecords[i].thumbnailUrl + "); background-repeat: no-repeat; background-position: 50% 50%; background-size: cover;'";
+                        let maxCharNumber = 110;
 
-                                        //display Domain section
-                                        formatedList = formatedList + "<div id='domainEntry' class='domainEntry'>";
-                                        formatedList = formatedList + "<table class='domainTable'>";
-                                        formatedList = formatedList + "<tr>";
-                                        formatedList = formatedList + "<td width='5%'>&nbsp;</td>";
-                                        formatedList = formatedList + "<td width='70%' valign='top' class='domainTitle'>" + placeRecords[i].domain + "</td>";
-                                        formatedList = formatedList + "<td width='25%' align='right' valign='top'><font class='domain-nbrUser " + placeRecords[i].domainAccessStatus + "'><font class='domain-nbrUser_small'>USERS:</font> " + placeRecords[i].current_attendance + "</font>";
-                                        formatedList = formatedList + "<font class='domain-capacity'><br>CAPACITY: " + capacity + "</font></td>";
-                                        formatedList = formatedList + "</tr>";
-                                        formatedList = formatedList + "</table>";
-                                        formatedList = formatedList + "</div>";
-
-                                        currentDomain = placeRecords[i].domain;
-                                    }
-
-                                    var moreStyle = "";
-                                    if (placeRecords[i].category === "A") {
-                                        moreStyle = " style='background-image: url(" + placeRecords[i].thumbnail + "); background-repeat: no-repeat; background-position: 50% 50%; background-size: cover;'";
-                                    } else if (placeRecords[i].category === "Z") {
-                                        moreStyle = " style='background-color: #364a6e;'";
-                                    }
-                                    
-                                    var maxCharNumber = 55;
-                                    if (currentListFormat === "PLACES" && placeRecords[i].category === "A") {
-                                        maxCharNumber = 110;
-                                    }
-                                    if (currentListFormat === "PLACES" && i === 0) {
-                                        maxCharNumber = 180;
-                                    }
-                                    var shortenedDescription = placeRecords[i].description.substr(0, maxCharNumber);
-                                    if (shortenedDescription.slice(-1) !== ".") {
-                                        shortenedDescription = shortenedDescription + "...";
-                                    }
-
-                                    var placeUrl = "hifi://" + placeRecords[i].name;
-                                    if (placeRecords[i].metaverseRegion !== "local") {
-                                        placeUrl = "hifi://" + placeRecords[i].address;
-                                    }
-                                    if (placeRecords[i].name === "tutorial") {
-                                        placeUrl = "file:///~/serverless/tutorial.json";
-                                    }
-
-                                    var promotedblur = "";
-                                    var promoted = "";
-                                    var placeTitlePromoted = "";
-                                    var prompotionDescHeight = "";
-                                    if (currentListFormat === "PLACES" && placeRecords[i].category === "A") {
-                                        promoted = " placeEntryMediumSize";
-                                        promotedblur = " promotedblur";
-                                        prompotionDescHeight = " style='height: 60px; '";
-                                    }
-                                    if (currentListFormat === "PLACES" && i === 0) {
-                                        promotedblur = " promotedblur";
-                                        promoted = " placeEntryLargeSize";
-                                        placeTitlePromoted = " placeTitlePromoted";
-                                        prompotionDescHeight = " style='height: 175px; '";
-                                    }
-                                    //Add the place to the list
-
-                                    formatedList = formatedList + "<div class = 'placeEntry" + promoted + "' id='place-" + placeRecords[i].id + "'" + moreStyle + "><div class = 'blur" + promotedblur + "'>";
-                                    formatedList = formatedList + "<table class='placeTable'>";
-                                    formatedList = formatedList + "    <tr valign = 'top'>";
-                                    formatedList = formatedList + "        <td width='2%'></td>";                                
-                                    formatedList = formatedList + "        <td align='left' width='75%' onclick='teleport(" + '"' + placeRecords[i].id + '"' + ", " + '"' + placeUrl + '"' + "); return false;'><a class= 'placeTitle" + placeTitlePromoted + "' href='javascript:void(0)' onclick='teleport(" + '"' + placeRecords[i].id + '"' + ", " + '"' + placeUrl + '"' + "); return false;'>" + placeRecords[i].name + "</a></td>";
-                                    if (placeRecords[i].category !== "Z") {
-                                        formatedList = formatedList + "        <td align='right' ><span style='padding: 0%; cursor: pointer;' onclick='openDetail(" + '"' + placeRecords[i].id + '"' + ")'><img src='icons/info.png' width='26' height='26' draggable='false'></span></td>";
-                                    }
-                                    formatedList = formatedList + "    </tr>";
-                                    formatedList = formatedList + "</table>";
-                                    if (placeRecords[i].category !== "Z") {
-                                        var indicator = "&#9603;";
-                                        if (placeRecords[i].accessStatus !== "NOBODY" && placeRecords[i].place_attendance > 0) {
-                                            indicator = "" + placeRecords[i].place_attendance;
-                                        }
-                                        formatedList = formatedList + "<table class='placeTable'" + prompotionDescHeight + ">";
-                                        formatedList = formatedList + "    <tr valign = 'bottom'>";
-                                        formatedList = formatedList + "        <td width='2%'></td>";
-                                        formatedList = formatedList + "        <td align='left' width='88%' class='place-entry-description' onclick='teleport(" + '"' + placeRecords[i].id + '"' + ", " + '"' + placeUrl + '"' + "); return false;'>" + shortenedDescription + "</td>";
-                                        formatedList = formatedList + "        <td align='right' class='presenceOfLife-" + placeRecords[i].accessStatus + "'>" + indicator + "</td>";
-                                        formatedList = formatedList + "    </tr>";
-                                        formatedList = formatedList + "</table>";
-                                    }
-                                    formatedList = formatedList + "</div></div>";
-
-                                    counter++;
-                                }
-                            }
+                        let shortenedDescription = placeRecords[i].description.substr(0, maxCharNumber);
+                        if (shortenedDescription.slice(-1) !== ".") {
+                            shortenedDescription = shortenedDescription + "...";
                         }
+
+                        let promoted = " placeEntryMediumSize";
+                        let promotedblur = " promotedblur";
+                        let prompotionDescHeight = " style='height: 60px; '";
+
+                        formatedList = formatedList + "<div class = 'placeEntry" + promoted + "' id='place-" + placeRecords[i].id + "'" + moreStyle + "><div class = 'blur" + promotedblur + "'>";
+                        formatedList = formatedList + "<table class='placeTable'>";
+                        formatedList = formatedList + "    <tr valign = 'top'>";
+                        formatedList = formatedList + "        <td width='2%'></td>";                                
+                        formatedList = formatedList + "        <td align='left' width='75%' onclick='teleport(" + '"' + placeRecords[i].dreamUrl + '"' + "); return false;'><a class= 'placeTitle' href='javascript:void(0)' onclick='teleport(" + '"' + placeRecords[i].dreamUrl + '"' + "); return false;'>" + placeRecords[i].name + "</a></td>";
+
+                        formatedList = formatedList + "        <td align='right' ><span style='padding: 0%; cursor: pointer;' onclick='openDetail(" + '"' + placeRecords[i].name + '"' + ")'><img src='assets/info.png' width='26' height='26' draggable='false'></span></td>";
+
+                        formatedList = formatedList + "    </tr>";
+                        formatedList = formatedList + "</table>";
+
+                        formatedList = formatedList + "<table class='placeTable'" + prompotionDescHeight + ">";
+                        formatedList = formatedList + "    <tr valign = 'bottom'>";
+                        formatedList = formatedList + "        <td width='2%'></td>";
+                        formatedList = formatedList + "        <td align='left' width='98%' class='place-entry-description' onclick='teleport(" + '"' + placeRecords[i].dreamUrl + '"' + "); return false;'>" + shortenedDescription + "</td><td>&nbsp;</td>";
+                        formatedList = formatedList + "    </tr>";
+                        formatedList = formatedList + "</table>";
+
+                        formatedList = formatedList + "</div></div>";
+
+                        counter++;
                     }
                 }
                 document.getElementById("list_content").innerHTML = formatedList;
@@ -243,7 +170,7 @@
                     placeInfo = " place";
                 }
                 document.getElementById("listInfo").innerHTML = counter + placeInfo + " of " + placeRecords.length + ".";
-                */
+                
             }
 
             async function getDataFromDreamsAPI() {
@@ -404,7 +331,7 @@
                 EventBridge.emitWebEvent(JSON.stringify(messageToSend));
             }
             
-            generateContent();
+            clearSearch();
             getCurrentLocation();
         </script>
     </body>

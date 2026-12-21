@@ -1,11 +1,11 @@
 /*
 //
-//  places.css
+//  dreams.css
 //
-//  Created by Alezia Kurdis, January 1st, 2022.
-//  Copyright 2022-2026 Overte e.V.
+//  Created by Alezia Kurdis, December 20th, 2026.
+//  Copyright 2026 Overte e.V.
 //
-//  css for the ui of the Places application.
+//  css for the ui of the Dreams application.
 //
 //  Distributed under the Apache License, Version 2.0.
 //  See the accompanying file LICENSE or http://www.apache.org/licenses/LICENSE-2.0.html
@@ -44,15 +44,18 @@ textarea {
 }
 
 #toolbar {
-    background-color: rgba(0,0,0,1);
+    background-color: #222222;
     width: 100%;
     text-align: center;
     justify-content: center;
+    padding: 0;
 }
 
 #navigationBar {
+    background-color: #222222;
     text-align: right;
     padding: 3px;
+     padding: 1px 3px 3px 3px;
 }
 
 #currentLocation {
@@ -61,7 +64,7 @@ textarea {
   font-size: 11px;
   border: none;
   border-top: solid 1px #555555;
-  padding: 3px;
+  padding: 2px;
   width: 96%;
   margin: 0px;
 }
@@ -85,39 +88,50 @@ textarea {
 
 #searchTable {
     width: 100%;
+    margin: 0;
 }
 
 #searchTableExternal {
     width: 100%;
+    background-color: #222222;
+    margin: 0;
 }
 
 #navigationBarContainer {
     width: 100%;
+    padding: 0;
+    margin: 0;
+    border-collapse: collapse;
+    background-color: #222222;
 }
 
 #clearBtn:link {
     font-family: Roboto, sans-serif;
     text-decoration: none;
-    font-size: 18px;
+    font-size: 16px;
     color: #555555;
+    margin: 0;
 }
 #clearBtn:visited  {
     font-family: Roboto, sans-serif;
     text-decoration: none;
-    font-size: 18px;
+    font-size: 16px;
     color: #555555;
+    margin: 0;
 }
 #clearBtn:hover  {
     font-family: Roboto, sans-serif;
     text-decoration: none;
-    font-size: 18px;
+    font-size: 16px;
     color: #000000;
+    margin: 0;
 }
 #clearBtn:active  {
     font-family: Roboto, sans-serif;
     text-decoration: none;
-    font-size: 18px;
+    font-size: 16px;
     color: #555555;
+    margin: 0;
 }
 
 ::placeholder {
@@ -129,12 +143,8 @@ textarea {
     color: #ffffff;
     width: 100%;
     overflow-y: scroll;
-    height: 550px;
+    height: 560px;
     background-color: #404040;
-    background-image: url("icons/sidewalk.png");
-    background-repeat: repeat-y;
-    background-attachment: local;
-    background-position: 0px 0px;
 }
 
 #filters {
@@ -146,7 +156,7 @@ textarea {
 #tabs {
     width: 95%;
     padding: 0px;
-    text-align: left;    
+    text-align: left;
     
 }
 
@@ -485,7 +495,7 @@ button.filterLifeOff:hover {
 
 
 div.placeEntry {
-    width: 85%;
+    width: 95%;
     height: 60px;
     background: #292929;
     border: none;
@@ -539,7 +549,7 @@ div.addMsEntry {
 }
 
 div.placeEntryHighlighter {
-    width: 85%;
+    width: 95%;
     height: 80px;
     font-size: 14px;
     font-weight: 700;
@@ -599,7 +609,7 @@ div.placeDetail-event {
 }
 
 #listInfo {
-    width: 85%;
+    width: 95%;
     text-align: right;
     color: #7a7a7a;
     font-size: 13px;
@@ -608,7 +618,7 @@ div.placeDetail-event {
 }
 
 #loadMore {
-    width: 85%;
+    width: 95%;
     text-align: center;
     padding: 8px;
 }
@@ -1299,11 +1309,6 @@ font.welcome:hover {
     outline: none;
 }
 
-#header {
-    width: 100%;
-    margin: 0;
-    padding: 0;
-}
 
 #brand {
     height: 45px;
