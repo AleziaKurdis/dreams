@@ -28,7 +28,7 @@ $checks = [
     'live place-name availability endpoint calls repository check' => is_string($index) && str_contains($index, "'/placenames/name-availability'") && str_contains($index, 'isNameAvailable($name)'),
     'place-name feedback reserves its initial line' => is_string($index) && str_contains($index, 'aria-live="polite">&nbsp;</span>'),
     'placename repository persists public visibility boolean' => is_string($repository) && str_contains($repository, "'publicVisible' => \$publicVisible"),
-    'edit form uses saved false visibility to hide thumbnail required marker' => is_string($index) && str_contains($index, "(\$isPublic ? '' : ' hidden')") && str_contains($index, 'thumbnail.required=visibility.checked'),
+    'thumbnail is optional regardless of public visibility in create and edit forms' => is_string($index) && str_contains($index, 'Thumbnail (HTTPS, optional)') && !str_contains($index, 'thumbnail.required=') && !str_contains($index, 'thumbnail-required-indicator'),
     'edit updates preserve stored place name without validating submitted name' => is_string($repository) && str_contains($repository, "validatedFields(\$input, (string)(\$existing['name'] ?? ''), false)"),
     'place-name character guidance uses concise wording' => is_string($index) && str_contains($index, 'Accepted characters: A-Z a-z 0-9 - _ ~ . (no space)'),
     'existing place-name feedback uses warm amber styling' => is_string($css) && str_contains($css, 'color: #e6a04b;'),
