@@ -88,6 +88,11 @@
             const NUMBER_OF_RECORDS_PER_LOAD = 20;
             let loadRecordsUpTo = NUMBER_OF_RECORDS_PER_LOAD;
 
+            //Paths
+            const thisPageName = "dreams.html";
+            const currentPath = window.location.protocol + "//" + window.location.host + window.location.pathname;
+            const ROOT = currentPath.replace(thisPageName, "");
+
             function filterSearch() {
                 document.getElementById("clearBtn").style.display = "block";
                 loadRecordsUpTo = NUMBER_OF_RECORDS_PER_LOAD;
@@ -102,6 +107,8 @@
             }
             
             function generateContent() {
+                let placeRecords = getDataFromDreamsAPI();
+                alert(JSON.stringify(placeRecords));
                 let searchedText = document.getElementById("search").value;
 /*
                 for (var i = 0; i < placeRecords.length; i++) {
@@ -239,16 +246,30 @@
                 */
             }
 
+            async function getDataFromDreamsAPI() {
+                const url = ROOT + "../api/v1/dreams";
+                try {
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        return [];
+                    }
+
+                    const data = await response.json();
+
+                    return Array.isArray(data) ? data : [];
+
+                } catch (error) {
+                    console.error("Unable to retrieve Dreams data:", error);
+                    return [];
+                }
+            }
+
             function loadMore() {
                 loadRecordsUpTo = loadRecordsUpTo + NUMBER_OF_RECORDS_PER_LOAD;
                 generateContent();
             }
 
-
-            
-            //function to get the content of teh dreams api
-            
-            //function to re-generate the place list
             
             function openDetail(placeId) {
                 for (var k=0; k < placeList.length; k++) {
@@ -383,6 +404,7 @@
                 EventBridge.emitWebEvent(JSON.stringify(messageToSend));
             }
             
+            generateContent();
             getCurrentLocation();
         </script>
     </body>
