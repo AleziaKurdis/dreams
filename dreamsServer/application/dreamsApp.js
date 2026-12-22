@@ -88,7 +88,7 @@
                 } else if (instruction.action === "COPY_AVATAR_LOCATION" && (n - timestamp) > INTERCALL_DELAY) {
                     d = new Date();
                     timestamp = d.getTime();
-                    let position = MyAvatar.position;
+                    let position = MyAvatar.feetPosition;
                     let orientation = MyAvatar.orientation;
                     let newUrl = instruction.baseUrl + "/" + position.x + "," + position.y + "," + position.z + "/" + orientation.x + "," + orientation.y + "," + orientation.z + "," + orientation.w;
                     Window.copyToClipboard(newUrl);
