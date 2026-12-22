@@ -66,7 +66,7 @@ function placenameForm(array $record, string $action, string $csrfToken, string 
     $content .= '<div class="form-actions"><button type="submit">' . h($buttonLabel) . '</button><a class="button secondary-button" href="/">Cancel</a></div></form></section>';
 
     if ($isCreate) {
-        $content .= '(function () {
+        $content .= '<script>\n(function () {
  const input=document.getElementById("place-name"), feedback=document.getElementById("place-name-feedback");
  if(!input||!feedback)return;
  let timer=null, controller=null, available=null;
