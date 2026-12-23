@@ -11,6 +11,8 @@
  
 <img src="dreamsServer/docs/images/info_panel_2.jpg" alt="Dreams - Discovery" width="100%">
  
+<img src="dreamsServer/docs/images/dreamsAppScreen.jpg" alt="Dreams - Application" width="479px">
+ 
 A Dream is a named destination in a serverless world. Dreams will provide a web manager for placenames, URL-based navigation to a destination, and a public API for a future in-world discovery application.
 
 ## Project layout
