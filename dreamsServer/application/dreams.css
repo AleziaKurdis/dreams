@@ -773,6 +773,7 @@ font.domain-nbrUser_small {
     padding: 10px;
     text-align: justify;
     text-justify: inter-word;
+    height: 220px;
 }
 
 #placeDetail-visitBtn {
@@ -1322,6 +1323,7 @@ button.copyAvatarLocBtn {
     transition-duration: 0.2s;
     padding: 3px;
     margin-left: 3px;
+    width: 150px;
 }
 
 button.copyAvatarLocBtn:hover {
@@ -1344,6 +1346,7 @@ font.dreamUrl {
     font-size: 10px;
     font-style: none;
     text-align: left;
+    padding-left: 10px;
 }
 
 .avatar {

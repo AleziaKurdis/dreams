@@ -14,7 +14,7 @@
     <head>
         <meta charset="UTF-8">
         <link rel="stylesheet" href="fonts.css">
-        <link rel="stylesheet" href="dreams.css?v=10">
+        <link rel="stylesheet" href="dreams.css?v=20">
     </head>
     <body>
         <div id="toolbar">
@@ -54,27 +54,31 @@
                     <tr valign='top'>
                         <td width='68%'>
                             <div id="placeDetail-managers"></div>
-                            <div id="placeDetail-description"></div>
                         </td>
                         <td width='3%'>&nbsp;</td>
                         <td id="" width='29%'>
-                            
                             <div id="placeDetail-visitBtn-container"></div>
-                            <div id="placeDetail-copyPlaceURLBtn-container"></div><br><br><hr>
-                            <div id="placeDetail-dreamUrl"></div>
+                            <div id="placeDetail-copyPlaceURLBtn-container"></div>
                         </td>
                     </tr>
                 </table>
+                <div id="placeDetail-description"></div><br><hr>
+                <div id="placeDetail-dreamUrl"></div>
           </div>
         </div>
         <div style="text-align: right; width:100%;">
             <table style="width: 100%;">
                 <tr>
-                    <td style="width: 50%; text-align: left;">
+                    <td style="text-align: left;">
                         <span id='copyAvatarLocation'></span>
                     </td>
-                    <td style="width: 50%; text-align: right;">
-                        
+                    <td  style="text-align: left;">
+                        <span id='reloadUrl'></span>
+                    </td>
+                    <td  style="text-align: left;">
+                        &nbsp;
+                    </td>
+                    <td style="text-align: right;">
                         <button id="uninstall" onClick = "uninstall();">Uninstall this app</button>
                     </td>
                 </tr>
@@ -400,6 +404,10 @@
                 document.getElementById("currentLocation").value = currentLocation;
                 if (currentLocation.toLowerCase().startsWith(BASEROOT.toLowerCase())) {
                     document.getElementById("copyAvatarLocation").innerHTML = "<button class='copyAvatarLocBtn' onclick='copyCurrentAvatarLocation();'>Copy avatar current location</button>";
+                    document.getElementById("reloadUrl").innerHTML = "<button class='copyAvatarLocBtn' onclick='reloadUrl();'>Reload at current location</button>";
+                } else {
+                    document.getElementById("copyAvatarLocation").innerHTML = "&nbsp;";
+                    document.getElementById("reloadUrl").innerHTML = "&nbsp;";
                 }
             }
 
@@ -408,6 +416,16 @@
                 let messageToSend = {
                     "channel": channel,
                     "action": "COPY_AVATAR_LOCATION",
+                    "baseUrl": dreamBaseUrl
+                };
+                EventBridge.emitWebEvent(JSON.stringify(messageToSend));
+            }
+
+            function reloadUrl() {
+                let dreamBaseUrl = getDreamBaseURL(currentLocation);
+                let messageToSend = {
+                    "channel": channel,
+                    "action": "RELOAD_AVATAR_LOCATION",
                     "baseUrl": dreamBaseUrl
                 };
                 EventBridge.emitWebEvent(JSON.stringify(messageToSend));

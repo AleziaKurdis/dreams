@@ -100,6 +100,21 @@
                     };
 
                     tablet.emitScriptEvent(messageToSent);
+                } else if (instruction.action === "RELOAD_AVATAR_LOCATION" && (n - timestamp) > INTERCALL_DELAY) {
+                    d = new Date();
+                    timestamp = d.getTime();
+                    let position = MyAvatar.feetPosition;
+                    let orientation = MyAvatar.orientation;
+                    let newUrl = instruction.baseUrl + "/" + position.x + "," + position.y + "," + position.z + "/" + orientation.x + "," + orientation.y + "," + orientation.z + "," + orientation.w;
+                    Window.location = newUrl;
+                    Window.displayAnnouncement("Reloaded location.href to current avatar location.");
+                    let messageToSent = {
+                        "channel": channel,
+                        "action": "CURRENT_LOCATION",
+                        "data": newUrl
+                    };
+
+                    tablet.emitScriptEvent(messageToSent);
                 }
             }
         }
